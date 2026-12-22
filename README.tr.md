@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Skript-2.14%2B-blue?style=for-the-badge" alt="Skript 2.14+">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
+  <img src="https://img.shields.io/badge/Skript-2.17.1-blue?style=for-the-badge" alt="Skript 2.17.1">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.11-green?style=for-the-badge" alt="Minecraft 1.21.11">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-red?style=for-the-badge" alt="All rights reserved"></a>
@@ -32,7 +32,7 @@ Bu betikler Paper sunucusuna ekonomi, oyuncu pazarı, klanlar, etkinlikler ve an
 
 ## Kurulum
 
-Paper 1.21.5 veya üstü, [Skript](https://github.com/SkriptLang/Skript) 2.14 veya üstü ve süreli banlar için EssentialsX gerekir. Skyblock için ayrıca `/is` komutunu sağlayan bir eklenti gerekir. Skor tablosu için [SkBee](https://github.com/ShaneBeee/SkBee) gerekir.
+Paper 1.21.11, [Skript](https://github.com/SkriptLang/Skript) 2.17.1 ve SkBee 3.25.4 ile denendi; daha eski sürümler denenmedi. Süreli banlar için EssentialsX, Skyblock için `/is` komutunu sağlayan bir eklenti, skor tablosu için [SkBee](https://github.com/ShaneBeee/SkBee) gerekir.
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

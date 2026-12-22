@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Skript-2.14%2B-blue?style=for-the-badge" alt="Skript 2.14+">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
+  <img src="https://img.shields.io/badge/Skript-2.17.1-blue?style=for-the-badge" alt="Skript 2.17.1">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.11-green?style=for-the-badge" alt="Minecraft 1.21.11">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-red?style=for-the-badge" alt="All rights reserved"></a>
@@ -32,7 +32,7 @@ Estos scripts añaden economía, mercado de jugadores, clanes, eventos y un sist
 
 ## Instalación
 
-Requiere Paper 1.21.5 o posterior, [Skript](https://github.com/SkriptLang/Skript) 2.14 o posterior y EssentialsX para los baneos temporales. Skyblock también necesita un plugin que ofrezca `/is`. El marcador necesita [SkBee](https://github.com/ShaneBeee/SkBee).
+Probado con Paper 1.21.11, [Skript](https://github.com/SkriptLang/Skript) 2.17.1 y SkBee 3.25.4; las versiones anteriores no se han probado. Se necesita EssentialsX para los baneos temporales, un plugin que ofrezca `/is` para Skyblock y [SkBee](https://github.com/ShaneBeee/SkBee) para el marcador.
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

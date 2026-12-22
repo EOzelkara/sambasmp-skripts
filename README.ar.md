@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Skript-2.14%2B-blue?style=for-the-badge" alt="Skript 2.14+">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
+  <img src="https://img.shields.io/badge/Skript-2.17.1-blue?style=for-the-badge" alt="Skript 2.17.1">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.11-green?style=for-the-badge" alt="Minecraft 1.21.11">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-red?style=for-the-badge" alt="All rights reserved"></a>
@@ -34,7 +34,7 @@
 
 ## التثبيت
 
-يتطلب Paper 1.21.5 أو أحدث و[Skript](https://github.com/SkriptLang/Skript) 2.14 أو أحدث وEssentialsX للحظر المؤقت. يحتاج سكاي بلوك أيضًا إلى إضافة توفر الأمر <code dir="ltr">/is</code>. تحتاج لوحة النقاط إلى [SkBee](https://github.com/ShaneBeee/SkBee).
+جرى الاختبار على Paper 1.21.11 و[Skript](https://github.com/SkriptLang/Skript) 2.17.1 وSkBee 3.25.4، ولم تُختبر الإصدارات الأقدم. يلزم EssentialsX للحظر المؤقت، وإضافة توفر الأمر <code dir="ltr">/is</code> لسكاي بلوك، و[SkBee](https://github.com/ShaneBeee/SkBee) للوحة النقاط.
 
 </div>
 

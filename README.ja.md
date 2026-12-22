@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Skript-2.14%2B-blue?style=for-the-badge" alt="Skript 2.14+">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
+  <img src="https://img.shields.io/badge/Skript-2.17.1-blue?style=for-the-badge" alt="Skript 2.17.1">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.11-green?style=for-the-badge" alt="Minecraft 1.21.11">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-red?style=for-the-badge" alt="All rights reserved"></a>
@@ -32,7 +32,7 @@ Paper サーバーに経済、プレイヤー市場、クラン、イベント�
 
 ## インストール
 
-Paper 1.21.5 以降、[Skript](https://github.com/SkriptLang/Skript) 2.14 以降、期限付き BAN のための EssentialsX が必要です。スカイブロックには `/is` を提供するプラグインも必要です。スコアボードには [SkBee](https://github.com/ShaneBeee/SkBee) が必要です。
+Paper 1.21.11、[Skript](https://github.com/SkriptLang/Skript) 2.17.1、SkBee 3.25.4 で動作確認しています。それより古いバージョンは未確認です。期限付き BAN には EssentialsX、スカイブロックには `/is` を提供するプラグイン、スコアボードには [SkBee](https://github.com/ShaneBeee/SkBee) が必要です。
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

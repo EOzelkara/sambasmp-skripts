@@ -12,8 +12,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Skript-2.14%2B-blue?style=for-the-badge" alt="Skript 2.14+">
-  <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
+  <img src="https://img.shields.io/badge/Skript-2.17.1-blue?style=for-the-badge" alt="Skript 2.17.1">
+  <img src="https://img.shields.io/badge/Minecraft-1.21.11-green?style=for-the-badge" alt="Minecraft 1.21.11">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-red?style=for-the-badge" alt="All rights reserved"></a>
@@ -32,7 +32,7 @@ These scripts add an economy, player market, clans, events and an anti-cheat to 
 
 ## Installation
 
-Requires Paper 1.21.5 or newer, [Skript](https://github.com/SkriptLang/Skript) 2.14 or newer and EssentialsX for temporary bans. Skyblock also needs a plugin that provides `/is`. The scoreboard needs [SkBee](https://github.com/ShaneBeee/SkBee).
+Tested with Paper 1.21.11, [Skript](https://github.com/SkriptLang/Skript) 2.17.1 and SkBee 3.25.4; older versions are untested. EssentialsX is needed for temporary bans, a plugin providing `/is` for Skyblock and [SkBee](https://github.com/ShaneBeee/SkBee) for the scoreboard.
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

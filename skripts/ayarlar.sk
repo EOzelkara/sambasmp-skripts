@@ -11,6 +11,8 @@ options:
     tpa_sure: 60
     tpa_bekleme: 10
     isinlanma_bekleme: 3
+    # sambasmp.sk içindeki yetki ile aynı olmalı
+    yetki: samba.admin
 
 on load:
     delete {tmp::*}
@@ -288,6 +290,13 @@ command /tpa [<player>]:
         if {tmp::tpa_bekleme::%player%} is set:
             if difference between {tmp::tpa_bekleme::%player%} and now is less than {@tpa_bekleme} seconds:
                 send "{@prefix} &cLütfen yeni bir istek göndermeden önce biraz bekle!" to player
+                stop
+        # Ücret yalnızca istek gerçekten gidecekse kesilir, yetkililer ücretsizdir
+        if player doesn't have permission "{@yetki}":
+            if sambaParaAl(player, 10) is true:
+                send "&aIşınlanma ücreti &c-10₺ &akesildi." to player
+            else:
+                send "&cIşınlanmak için en az 10₺ bakiyen olmalı!" to player
                 stop
         set {tmp::tpa::%arg-1%} to player
         set {tmp::tpa_zaman::%arg-1%} to now

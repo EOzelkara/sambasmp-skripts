@@ -1014,22 +1014,6 @@ command /sambacoin [<text>] [<offline player>] [<integer>]:
         else:
             send "&cKullanım: &e/sambacoin <ver|sil> <oyuncu> [miktar]" to sender
 
-# ---------- Paralı ışınlanma (/tpa) ----------
-on command "tpa":
-    if player has permission "{@yetki}":
-        stop
-    set {_ad} to "%arguments%"
-    set {_hedef} to {_ad} parsed as player
-    if {_hedef} is not set:
-        stop
-    if {_hedef} is player:
-        stop
-    if sambaParaAl(player, 10) is true:
-        send "&aIşınlanma ücreti &c-10₺ &akesildi." to player
-    else:
-        cancel event
-        send "&cIşınlanmak için en az 10₺ bakiyen olmalı!" to player
-
 # ---------- Haftanın zengini ----------
 command /zenginisec:
     permission: {@yetki}

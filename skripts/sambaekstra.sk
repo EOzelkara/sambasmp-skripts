@@ -8,6 +8,9 @@ command /bounty [<text>] [<player>] [<integer>]:
             stop
             
         if arg-1 is "koy":
+            if arg-2 is not set or arg-3 is not set:
+                send "&cKullanım: &e/bounty koy <oyuncu> <miktar>" to player
+                stop
             if arg-2 is player:
                 send "&cKendi başına ödül koyamazsın!" to player
                 stop
@@ -17,7 +20,11 @@ command /bounty [<text>] [<player>] [<integer>]:
             if {bounty::%arg-2%} is set:
                 send "&cBu oyuncunun başında zaten &6%{bounty::%arg-2%}% ₺ &cödül var!" to player
                 stop
-            if {para::%player%} < arg-3:
+            # Bakiyesi hiç oluşmamış oyuncu 0 sayılır
+            set {_b} to {para::%player%}
+            if {_b} is not set:
+                set {_b} to 0
+            if {_b} < arg-3:
                 send "&cBu ödülü koymak için yeterli paran yok!" to player
                 stop
                 

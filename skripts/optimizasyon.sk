@@ -18,7 +18,12 @@ options:
 
 on load:
     # Aynı bloğa sıkışan moblar 16'dan fazla olursa hasar alır (mob yığılması lag'ını keser)
-    execute console command "gamerule maxEntityCramming 16"
+    # 1.21.11 kural adlarını değiştirdi. Sürüm değişkende durur, sabit yazılırsa Skript uyarı verir.
+    set {_surum} to "1.21.11"
+    if running below minecraft {_surum}:
+        execute console command "gamerule maxEntityCramming 16"
+    else:
+        execute console command "gamerule max_entity_cramming 16"
     send "[OPT] Optimizasyon sistemi yuklendi." to console
 
 # ==========================================================
@@ -59,18 +64,18 @@ every 30 seconds:
     loop all players:
         delete {_c::*}
         loop all entities in radius {@kontrol_yaricap} around loop-player:
-            if loop-entity is not a player:
-                if name of loop-entity is not set:
-                    if loop-entity is a cow or pig or sheep or chicken:
-                        set {_t} to "%type of loop-entity%"
+            if loop-entity-2 is not a player:
+                if custom name of loop-entity-2 is not set:
+                    if loop-entity-2 is a cow or pig or sheep or chicken:
+                        set {_t} to "%type of loop-entity-2%"
                         add 1 to {_c::%{_t}%}
                         if {_c::%{_t}%} > {@hayvan_limit}:
-                            delete loop-entity
-                    else if loop-entity is a monster:
-                        set {_t} to "%type of loop-entity%"
+                            delete loop-entity-2
+                    else if loop-entity-2 is a monster:
+                        set {_t} to "%type of loop-entity-2%"
                         add 1 to {_c::%{_t}%}
                         if {_c::%{_t}%} > {@canavar_limit}:
-                            delete loop-entity
+                            delete loop-entity-2
 
 # ==========================================================
 # 4. KOMUTLAR

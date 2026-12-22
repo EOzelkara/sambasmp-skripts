@@ -4,7 +4,12 @@
 
 on load:
     # Vanilla Minecraft'ın komut bilgi mesajlarını gizler (Ekstra güvenlik)
-    execute console command "gamerule sendCommandFeedback false"
+    # 1.21.11 kural adlarını değiştirdi. Sürüm değişkende durur, sabit yazılırsa Skript uyarı verir.
+    set {_surum} to "1.21.11"
+    if running below minecraft {_surum}:
+        execute console command "gamerule sendCommandFeedback false"
+    else:
+        execute console command "gamerule send_command_feedback false"
     
     execute console command "team add r_normal"
     execute console command "team add r_ustsamba"

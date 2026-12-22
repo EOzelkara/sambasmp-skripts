@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-red?style=for-the-badge" alt="All rights reserved"></a>
 </p>
 
 <div dir="rtl">
@@ -98,7 +98,7 @@ skripts/
 
 ## الترخيص
 
-منشور بموجب [ترخيص MIT](LICENSE).
+جميع الحقوق محفوظة. يمكنك قراءة الشيفرة هنا، لكن لا يجوز نسخها أو تعديلها أو توزيعها أو بيعها دون إذن كتابي. راجع [LICENSE](LICENSE).
 
 ---
 

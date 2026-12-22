@@ -16,7 +16,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-all%20rights%20reserved-red?style=for-the-badge" alt="All rights reserved"></a>
 </p>
 
 Estos scripts añaden economía, mercado de jugadores, clanes, eventos y un sistema antitrampas a un servidor Paper. Se escribieron para SambaSMP y se pueden adaptar.
@@ -80,7 +80,7 @@ Creado por Efe. Se usaron herramientas de IA al preparar el proyecto y su docume
 
 ## Licencia
 
-Publicado bajo la [licencia MIT](LICENSE).
+Todos los derechos reservados. Puedes leer el código aquí, pero no copiarlo, modificarlo, distribuirlo ni venderlo sin permiso por escrito. Consulta [LICENSE](LICENSE).
 
 ---
 

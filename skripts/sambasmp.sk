@@ -846,35 +846,38 @@ command /oyunskor:
 # =========================================================================
 
 # ---------- Sağ tık ile büyümüş ekinleri hasat etme ----------
-on right click on fully grown wheat plant:
+on right click:
+    "%block data of event-block%" is "minecraft:wheat[age=7]"
     cancel event
     if {-hasat::%uuid of player%} is set:
         stop
     set {-hasat::%uuid of player%} to true
-    set event-block to freshly planted wheat plant
+    set block data of event-block to "minecraft:wheat[age=0]" parsed as block data
     drop 1 wheat at event-block
     drop (random integer between 1 and 2) of wheat seeds at event-block
     play sound "block.crop.break" to player
     wait 3 ticks
     delete {-hasat::%uuid of player%}
 
-on right click on fully grown carrot plant:
+on right click:
+    "%block data of event-block%" is "minecraft:carrots[age=7]"
     cancel event
     if {-hasat::%uuid of player%} is set:
         stop
     set {-hasat::%uuid of player%} to true
-    set event-block to freshly planted carrot plant
-    drop (random integer between 1 and 3) of carrot at event-block
+    set block data of event-block to "minecraft:carrots[age=0]" parsed as block data
+    drop (random integer between 1 and 3) of carrot item at event-block
     play sound "block.crop.break" to player
     wait 3 ticks
     delete {-hasat::%uuid of player%}
 
-on right click on fully grown potato plant:
+on right click:
+    "%block data of event-block%" is "minecraft:potatoes[age=7]"
     cancel event
     if {-hasat::%uuid of player%} is set:
         stop
     set {-hasat::%uuid of player%} to true
-    set event-block to freshly planted potato plant
+    set block data of event-block to "minecraft:potatoes[age=0]" parsed as block data
     drop (random integer between 1 and 3) of potato at event-block
     play sound "block.crop.break" to player
     wait 3 ticks

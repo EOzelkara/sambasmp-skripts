@@ -124,6 +124,11 @@ on inventory click:
 # ==========================================
 command /ahk:
     trigger:
+        # Fiyatı beklenen eşyanın üzerine yazılmasın
+        if {ah_bekliyor::%player%} is true:
+            send "&cÖnce bekleyen eşyanın fiyatını yaz veya 'iptal' de." to player
+            stop
+            
         set {_sayac} to 0
         loop {ah_aktif_idler::*}:
             if {ah_satici::%loop-value%} is player:

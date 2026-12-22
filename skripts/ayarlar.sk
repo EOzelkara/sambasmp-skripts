@@ -66,7 +66,7 @@ function ayarUygula(p: player, ad: text, sessiz: boolean = false):
     set {_a} to ayarAcikMi({_p}, {_ad})
     if {_ad} is "gece":
         if {_a} is true:
-            apply potion of night vision of tier 1 to {_p} for 100 days
+            apply night vision to {_p} for 100 days
             set {_m} to "{@prefix} &aGece görüşü açıldı!"
         else:
             remove night vision from {_p}
@@ -258,9 +258,13 @@ on chat:
     else:
         set {_rank} to "&7Normal"
     set {_mesaj} to "%{_rank}% &8| &f%player% &8» &7%message%"
+    set {_gonderen} to player
     loop all players:
         # Sohbeti gizlemiş olanlar da kendi yazdığını görür
-        if ayarAcikMi(loop-player, "sohbet") is not true or loop-player is player:
+        if any:
+            ayarAcikMi(loop-player, "sohbet") is not true
+            loop-player is {_gonderen}
+        then:
             send "%{_mesaj}%" to loop-player
     send "%{_mesaj}%" to console
 
@@ -289,7 +293,7 @@ command /tpa [<player>]:
         set {tmp::tpa_zaman::%arg-1%} to now
         set {tmp::tpa_hedef::%player%} to arg-1
         set {tmp::tpa_bekleme::%player%} to now
-        send "{@prefix} &a%arg-1% &7adlı oyuncuya ışınlanma isteği gönderildi. &8(%{@tpa_sure}% sn geçerli)" to player
+        send "{@prefix} &a%arg-1% &7adlı oyuncuya ışınlanma isteği gönderildi. &8({@tpa_sure} sn geçerli)" to player
         send "{@prefix} &e%player% &7sana ışınlanmak istiyor!" to arg-1
         send formatted "<tooltip:&aTıkla ve Kabul Et><command:/tpakabul>&a&l[KABUL ET]<reset> &8| <tooltip:&cTıkla ve Reddet><command:/tpared>&c&l[REDDET]<reset>" to arg-1
         play sound "entity.experience_orb.pickup" to arg-1

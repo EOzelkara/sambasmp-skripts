@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 These scripts add an economy, player market, clans, events and an anti-cheat to a Paper server. They were written for SambaSMP and can be adapted to other servers.
@@ -79,4 +80,4 @@ Made by Efe. AI tools were used while preparing the project and its documentatio
 
 ## License
 
-No license has been chosen yet. The code is public to read, but all rights are reserved.
+Released under the [MIT License](LICENSE).

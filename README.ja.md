@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 Paper サーバーに経済、プレイヤー市場、クラン、イベント、チート対策を追加します。SambaSMP のために書かれましたが、他のサーバーにも合わせられます。
@@ -79,7 +80,7 @@ skripts/
 
 ## ライセンス
 
-ライセンスはまだ選択されていません。コードは閲覧できますが、すべての権利は留保されています。
+[MIT ライセンス](LICENSE)で公開しています。
 
 ---
 

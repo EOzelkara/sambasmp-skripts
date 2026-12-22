@@ -16,6 +16,7 @@
   <img src="https://img.shields.io/badge/Minecraft-1.21.5%2B-green?style=for-the-badge" alt="Minecraft 1.21.5+">
   <img src="https://img.shields.io/badge/server-Paper-yellow?style=for-the-badge" alt="Paper server">
   <img src="https://img.shields.io/badge/scripts-13-purple?style=for-the-badge" alt="13 scripts">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-green?style=for-the-badge" alt="MIT License"></a>
 </p>
 
 Diese Skripte ergänzen einen Paper-Server um Wirtschaft, Spielermarkt, Clans, Events und Anti-Cheat. Sie wurden für SambaSMP geschrieben und lassen sich anpassen.
@@ -79,7 +80,7 @@ Erstellt von Efe. Bei der Vorbereitung des Projekts und der Dokumentation wurden
 
 ## Lizenz
 
-Es wurde noch keine Lizenz gewählt. Der Code ist öffentlich lesbar, alle Rechte bleiben vorbehalten.
+Veröffentlicht unter der [MIT-Lizenz](LICENSE).
 
 ---
 

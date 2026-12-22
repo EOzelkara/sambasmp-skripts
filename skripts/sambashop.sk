@@ -346,15 +346,15 @@ command /shopmaden:
         set slot 3 of {_gui} to diamond named "&bElmas" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61500 ₺"
         set slot 4 of {_gui} to emerald named "&aZümrüt" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &62000 ₺"
         set slot 5 of {_gui} to netherite ingot named "&8Netherite Külçesi" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &615000 ₺"
-        set slot 6 of {_gui} to lapis named "&9Lapis" with lore "&7Miktar: &e64 Adet" and "&7Fiyat: &61280 ₺"
+        set slot 6 of {_gui} to lapis lazuli named "&9Lapis" with lore "&7Miktar: &e64 Adet" and "&7Fiyat: &61280 ₺"
         set slot 7 of {_gui} to redstone named "&cKızıltaş" with lore "&7Miktar: &e64 Adet" and "&7Fiyat: &61280 ₺"
         
         set slot 9 of {_gui} to iron block named "&fDemir Bloğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &63150 ₺"
         set slot 10 of {_gui} to gold block named "&6Altın Bloğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &64050 ₺"
         set slot 11 of {_gui} to diamond block named "&bElmas Bloğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &613500 ₺"
         set slot 12 of {_gui} to brick named "&cTuğla (Eşya)" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6800 ₺"
-        set slot 13 of {_gui} to slimeball named "&aBalçık Topu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &6500 ₺"
-        set slot 14 of {_gui} to ender pearl named "&3Ender İncisi" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61000 ₺"
+        set slot 13 of {_gui} to slime ball named "&aBalçık Topu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &6500 ₺"
+        set slot 14 of {_gui} to ender pearl item named "&3Ender İncisi" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61000 ₺"
         set slot 15 of {_gui} to blaze rod named "&6Blaze Çubuğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61500 ₺"
         
         set slot 22 of {_gui} to barrier named "&c&lGeri Dön"
@@ -395,7 +395,7 @@ on inventory click:
         else if index of event-slot is 6:
             set {_fiyat} to 1280
             set {_adet} to 64
-            set {_esya} to lapis
+            set {_esya} to lapis lazuli
         else if index of event-slot is 7:
             set {_fiyat} to 1280
             set {_adet} to 64
@@ -419,11 +419,11 @@ on inventory click:
         else if index of event-slot is 13:
             set {_fiyat} to 500
             set {_adet} to 1
-            set {_esya} to slimeball
+            set {_esya} to slime ball
         else if index of event-slot is 14:
             set {_fiyat} to 1000
             set {_adet} to 1
-            set {_esya} to ender pearl
+            set {_esya} to ender pearl item
         else if index of event-slot is 15:
             set {_fiyat} to 1500
             set {_adet} to 1

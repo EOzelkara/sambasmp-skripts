@@ -56,14 +56,14 @@ function acMuaf(p: player) :: boolean:
         return true
     set {_u} to "%uuid of {_p}%"
     if {-ac_gorac::%{_u}%} is set:
-        if now is before {-ac_gorac::%{_u}%}:
+        if now < {-ac_gorac::%{_u}%}:
             return true
     return false
 
 # Işınlanma, giriş, canlanma gibi durumlarda kısa süre kontrolü durdur
 function acGorac(p: player, sn: number):
     set {_u} to "%uuid of {_p}%"
-    set {-ac_gorac::%{_u}%} to ({_sn} seconds) after now
+    set {-ac_gorac::%{_u}%} to now + ({_sn} * 1 second)
     set {-ac_konum::%{_u}%} to location of {_p}
     delete {-ac_hover::%{_u}%}
     delete {-ac_bf::%{_u}%}
@@ -334,7 +334,7 @@ every 5 ticks:
                     set {-ac_bf_y::%{_u}%} to {_by}
                     if {-ac_bf::%{_u}%} >= 8:
                         delete {-ac_bf::%{_u}%}
-                        dismount {_p}
+                        make {_p} dismount
                         acBayrak({_p}, "boatfly", "BoatFly / Araçla Uçma Hilesi", 3)
                 else:
                     delete {-ac_bf::%{_u}%}
@@ -354,7 +354,7 @@ every 5 ticks:
         if {_p}'s offhand tool is trident:
             set {_ozel} to true
         if {-ac_hasar::%{_u}%} is set:
-            if now is before {-ac_hasar::%{_u}%}:
+            if now < {-ac_hasar::%{_u}%}:
                 set {_ozel} to true
         if {_ozel} is true:
             delete {-ac_hover::%{_u}%}

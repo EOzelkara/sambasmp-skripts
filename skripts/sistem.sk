@@ -46,7 +46,7 @@ every 3 seconds:
 
         # Süreyi saat / dakika olarak hesapla
         set {_saat} to floor({sure::%loop-player%} / 60)
-        set {_dakika} to {sure::%loop-player%} mod 60
+        set {_dakika} to mod({sure::%loop-player%}, 60)
 
         if {ozel_rank::%loop-player%} is set:
             set {_rank} to {ozel_rank::%loop-player%}
@@ -56,18 +56,18 @@ every 3 seconds:
         set loop-player's tab list name to "%{_rank}% &f%loop-player% &8[&c%{les::%loop-player%}% Leş&8]"
         set loop-player's display name to "%{_rank}% &f%loop-player% &8[&c%{les::%loop-player%}% Leş&8]"
 
-        set title of loop-player's scoreboard to "&6&lSAMBASMP"
-        set line 11 of loop-player's scoreboard to "&8&m------------------------"
-        set line 10 of loop-player's scoreboard to "&c⚔ &lİstatistikler"
-        set line 9 of loop-player's scoreboard to " &8▪ &7İsim: &f%loop-player%"
-        set line 8 of loop-player's scoreboard to " &8▪ &7Rank: %{_rank}%"
-        set line 7 of loop-player's scoreboard to " &8▪ &7Süre: &e%{_saat}% &7sa &e%{_dakika}% &7dk"
-        set line 6 of loop-player's scoreboard to " &8▪ &7Bakiye: &6%{para::%loop-player%}% ₺"
-        set line 5 of loop-player's scoreboard to " &8▪ &7Leş: &a%{les::%loop-player%}%"
-        set line 4 of loop-player's scoreboard to " &8▪ &7Ölüm: &c%{olum::%loop-player%}%"
-        set line 3 of loop-player's scoreboard to "&8&m------------------------&r"
-        set line 2 of loop-player's scoreboard to " "
-        set line 1 of loop-player's scoreboard to "&6▶ &fplay.sambasmp.com"
+        set title of fastboard of loop-player to "&6&lSAMBASMP"
+        set line 11 of fastboard of loop-player to "&8&m------------------------"
+        set line 10 of fastboard of loop-player to "&c⚔ &lİstatistikler"
+        set line 9 of fastboard of loop-player to " &8▪ &7İsim: &f%loop-player%"
+        set line 8 of fastboard of loop-player to " &8▪ &7Rank: %{_rank}%"
+        set line 7 of fastboard of loop-player to " &8▪ &7Süre: &e%{_saat}% &7sa &e%{_dakika}% &7dk"
+        set line 6 of fastboard of loop-player to " &8▪ &7Bakiye: &6%{para::%loop-player%}% ₺"
+        set line 5 of fastboard of loop-player to " &8▪ &7Leş: &a%{les::%loop-player%}%"
+        set line 4 of fastboard of loop-player to " &8▪ &7Ölüm: &c%{olum::%loop-player%}%"
+        set line 3 of fastboard of loop-player to "&8&m------------------------&r"
+        set line 2 of fastboard of loop-player to " "
+        set line 1 of fastboard of loop-player to "&6▶ &fplay.sambasmp.com"
 
 # ==========================================================
 # 4. PARA KOMUTLARI

@@ -83,13 +83,19 @@ on inventory click:
         # Normal Eşya Satın Alma/İptal İşlemleri
         set {_id} to {pazar_slot::%player%::%index of event-slot%}
         if {_id} is set:
+            # Menü eski kalmış olabilir: ilan hâlâ aktif mi?
+            if {ah_aktif_idler::*} does not contain {_id}:
+                send "&cBu eşya artık satışta değil!" to player
+                execute player command "/ah_menu_ac"
+                stop
             # KENDİ EŞYASINI İPTAL ETME
             if {ah_satici::%{_id}%} is player:
-                give {ah_esya::%{_id}%} to player
                 remove {_id} from {ah_aktif_idler::*}
+                set {_esya} to {ah_esya::%{_id}%}
                 delete {ah_esya::%{_id}%}
                 delete {ah_fiyat::%{_id}%}
                 delete {ah_satici::%{_id}%}
+                give {_esya} to player
                 send "&cEşyanı satıştan kaldırdın ve geri aldın!" to player
                 execute player command "/ah_menu_ac"
             # BAŞKASININ EŞYASINI SATIN ALMA
@@ -97,10 +103,15 @@ on inventory click:
                 set {_fiyat} to {ah_fiyat::%{_id}%}
                 set {_satici} to {ah_satici::%{_id}%}
                 if {para::%player%} >= {_fiyat}:
+                    # Önce ilan silinir, sonra para ve eşya verilir
+                    remove {_id} from {ah_aktif_idler::*}
+                    set {_esya} to {ah_esya::%{_id}%}
+                    delete {ah_esya::%{_id}%}
+                    delete {ah_fiyat::%{_id}%}
+                    delete {ah_satici::%{_id}%}
                     remove {_fiyat} from {para::%player%}
                     add {_fiyat} to {para::%{_satici}%}
-                    give {ah_esya::%{_id}%} to player
-                    remove {_id} from {ah_aktif_idler::*}
+                    give {_esya} to player
                     send "&aEşyayı &6%{_fiyat}% ₺ &akarşılığında başarıyla satın aldın!" to player
                     if {_satici} is online:
                         send "&aAH'deki bir eşyan &e%player% &atarafından &6%{_fiyat}% ₺'ye &asatıldı!" to {_satici}
@@ -216,6 +227,11 @@ on inventory click:
             
         set {_id} to {order_slot::%player%::%index of event-slot%}
         if {_id} is set:
+            # Menü eski kalmış olabilir: sipariş hâlâ aktif mi?
+            if {order_aktif_idler::*} does not contain {_id}:
+                send "&cBu sipariş artık listede değil!" to player
+                execute player command "/order_menu_ac"
+                stop
             # KENDİ SİPARİŞİNİ İPTAL ETME
             if {order_alici::%{_id}%} is player:
                 remove {_id} from {order_aktif_idler::*}

@@ -162,21 +162,30 @@ on damage of player:
 # ==========================================
 # 3. GÜVENLİ TAKAS (TRADE) SİSTEMİ
 # ==========================================
-command /takas [<player>]:
+# Sol taraf isteği gönderen, sağ taraf kabul eden oyuncudur.
+# Sol slotlar: 0-3 ve 9-12, sağ slotlar: 5-8 ve 14-17, onay düğmeleri: 18 ve 26.
+command /takas [<text>]:
     trigger:
         if arg-1 is not set:
-            send "&cKullanım: &e/takas <oyuncu>" to player
+            send "&cKullanım: &e/takas <oyuncu> &cveya &e/takas kabul" to player
             stop
-        if arg-1 is player:
+        if arg-1 is "kabul":
+            execute player command "/takaskabul"
+            stop
+            
+        set {_hedef} to arg-1 parsed as player
+        if {_hedef} is not set:
+            send "&cBu oyuncu çevrimiçi değil!" to player
+            stop
+        if {_hedef} is player:
             send "&cKendinle takas yapamazsın!" to player
             stop
             
-        set {takas_istek::%arg-1%} to player
-        send "&a%arg-1% &7adlı oyuncuya takas isteği gönderildi." to player
-        send "&d&lTAKAS &8» &e%player% &7seninle takas yapmak istiyor! &a/takas kabul" to arg-1
+        set {takas_istek::%{_hedef}%} to player
+        send "&a%{_hedef}% &7adlı oyuncuya takas isteği gönderildi." to player
+        send "&d&lTAKAS &8» &e%player% &7seninle takas yapmak istiyor! &a/takas kabul" to {_hedef}
 
 command /takaskabul:
-    aliases: /takas kabul
     trigger:
         if {takas_istek::%player%} is not set:
             send "&cBekleyen bir takas isteğin yok!" to player
@@ -188,15 +197,13 @@ command /takaskabul:
         if {_partner} is offline:
             send "&cOyuncu çevrimdışı olmuş." to player
             stop
+        if {-takas_es::%player%} is set:
+            send "&cZaten bir takastasın!" to player
+            stop
+        if {-takas_es::%{_partner}%} is set:
+            send "&cBu oyuncu şu an başka bir takasta!" to player
+            stop
             
-        set {takas_aktif::%player%} to {_partner}
-        set {takas_aktif::%{_partner}%} to player
-        
-        set {takas_onay::%player%} to false
-        set {takas_onay::%{_partner}%} to false
-        set {takas_basarili::%player%} to false
-        set {takas_basarili::%{_partner}%} to false
-        
         # 3 Satırlık Ortak Menü
         set {_gui} to chest inventory with 3 rows named "&8&lGüvenli Takas"
         
@@ -206,93 +213,135 @@ command /takaskabul:
         set slot 22 of {_gui} to black stained glass pane named "&8|"
         
         # Onay Butonları
-        set slot 18 of {_gui} to red stained glass pane named "&cOnaylamak İçin Tıkla"
-        set slot 26 of {_gui} to red stained glass pane named "&cOnaylamak İçin Tıkla"
+        takasDugme({_gui}, 18, "%{_partner}%", false)
+        takasDugme({_gui}, 26, "%player%", false)
         
         open {_gui} to player
         open {_gui} to {_partner}
+        
+        # Takas kaydı menüler açıldıktan sonra yazılır
+        set {-takas_es::%player%} to {_partner}
+        set {-takas_es::%{_partner}%} to player
+        set {-takas_taraf::%{_partner}%} to "sol"
+        set {-takas_taraf::%player%} to "sag"
+        set {-takas_onay::%player%} to false
+        set {-takas_onay::%{_partner}%} to false
+        
+        send "&d&lTAKAS &8» &7Senin eşyaların: &esağ taraf&7. Karşı taraf: &e%{_partner}%" to player
+        send "&d&lTAKAS &8» &7Senin eşyaların: &esol taraf&7. Karşı taraf: &e%player%" to {_partner}
 
-# Eşya kopyalanmasını (dupe) engellemek için shift-tıklama iptali
+# Onay düğmesi: durum hem renkle hem yazıyla belirtilir
+function takasDugme(menu: inventory, yer: integer, isim: text, onayli: boolean):
+    if {_onayli} is true:
+        set {_dugme} to green stained glass pane named "&a%{_isim}%: Onaylandı"
+    else:
+        set {_dugme} to red stained glass pane named "&c%{_isim}%: Onay bekliyor"
+    add "&7Bu taraf: &e%{_isim}% &7eşyaları" to lore of {_dugme}
+    set slot {_yer} of {_menu} to {_dugme}
+
+# Bir taraftaki eşyaları slottan alıp verilen oyuncuya bir kez verir
+function takasDagit(menu: inventory, taraf: text, kime: player):
+    set {_yerler::*} to 0, 1, 2, 3, 9, 10, 11 and 12
+    if {_taraf} is "sag":
+        set {_yerler::*} to 5, 6, 7, 8, 14, 15, 16 and 17
+    loop {_yerler::*}:
+        set {_item} to slot loop-value of {_menu}
+        if {_item} is not air:
+            set slot loop-value of {_menu} to air
+            give {_item} to {_kime}
+
+function takasKaydiSil(p1: player, p2: player):
+    delete {-takas_es::%{_p1}%}
+    delete {-takas_es::%{_p2}%}
+    delete {-takas_taraf::%{_p1}%}
+    delete {-takas_taraf::%{_p2}%}
+    delete {-takas_onay::%{_p1}%}
+    delete {-takas_onay::%{_p2}%}
+
 on inventory click:
-    if name of event-inventory is "&8&lGüvenli Takas":
-        if "%click type%" contains "shift":
+    if name of player's current inventory is "&8&lGüvenli Takas":
+        # Takas kaydı yoksa hiçbir şeye dokunulmaz
+        if {-takas_es::%player%} is not set:
             cancel event
-            send "&cKopyalama (Dupe) koruması! Eşyaları fareyle sürükleyerek koymalısın." to player
             stop
             
-        set {_partner} to {takas_aktif::%player%}
+        # Yalnızca düz sol ve sağ tık: shift, çift tıklama ve sayı tuşu iptal
+        if click type is not left mouse button:
+            if click type is not right mouse button:
+                cancel event
+                stop
+                
+        # Oyuncu kendi envanterinde serbesttir
+        if event-inventory is player's inventory:
+            stop
+            
+        set {_partner} to {-takas_es::%player%}
+        set {_menu} to player's current inventory
+        set {_taraf} to {-takas_taraf::%player%}
+        if {_taraf} is "sol":
+            set {_benim::*} to 0, 1, 2, 3, 9, 10, 11 and 12
+            set {_diger} to "sag"
+            set {_dugme} to 18
+            set {_digerDugme} to 26
+        else:
+            set {_benim::*} to 5, 6, 7, 8, 14, 15, 16 and 17
+            set {_diger} to "sol"
+            set {_dugme} to 26
+            set {_digerDugme} to 18
+        set {_yer} to index of event-slot
         
-        # Orta çizgiye tıklamayı engelle
-        if index of event-slot is 4 or 13 or 22:
-            cancel event
+        # Kendi slotundaki değişiklik iki onayı da sıfırlar
+        if {_benim::*} contains {_yer}:
+            set {-takas_onay::%player%} to false
+            set {-takas_onay::%{_partner}%} to false
+            takasDugme({_menu}, {_dugme}, "%player%", false)
+            takasDugme({_menu}, {_digerDugme}, "%{_partner}%", false)
+            stop
             
-        # P1'in (İsteği başlatan) slotları 0-3, 9-12, P2'nin slotları 5-8, 14-17
-        # Eğer başkasının alanına dokunmaya çalışırsa engelle:
-        # P1 Onay Butonu
-        if index of event-slot is 18:
-            cancel event
-            # Sadece soldaki onay butonuna soldaki adam (Partneri player olan) basabilir
-            if {takas_istek::%player%} is not set: # (Bu mantığı basitleştirelim, güvenli onay sistemi aşağıda)
-                set {takas_onay::%player%} to true
-                set event-slot to green stained glass pane named "&aOnaylandı"
-                send "&aTakası onayladın! Bekleniyor..." to player
-                send "&eKarşı taraf takası onayladı!" to {_partner}
-                
-        # P2 Onay Butonu
-        if index of event-slot is 26:
-            cancel event
-            set {takas_onay::%player%} to true
-            set event-slot to green stained glass pane named "&aOnaylandı"
-            send "&aTakası onayladın! Bekleniyor..." to player
-            send "&eKarşı taraf takası onayladı!" to {_partner}
+        # Kendi düğmesi ve kendi slotları dışında her yer kilitlidir
+        cancel event
+        if {_yer} is not {_dugme}:
+            stop
+        if {-takas_onay::%player%} is true:
+            stop
             
-        # İki taraf da onayladıysa takası gerçekleştir
-        wait 5 ticks
-        if {takas_onay::%player%} is true:
-            if {takas_onay::%{_partner}%} is true:
-                set {takas_basarili::%player%} to true
-                set {takas_basarili::%{_partner}%} to true
-                
-                # Eşyaları Değiştirme (Sol tarafın eşyalarını sağdaki adama ver)
-                loop 0, 1, 2, 3, 9, 10, 11, 12:
-                    set {_item} to slot loop-value of event-inventory
-                    if {_item} is not air:
-                        give {_item} to {_partner}
-                        
-                # Sağ tarafın eşyalarını soldaki adama ver
-                loop 5, 6, 7, 8, 14, 15, 16, 17:
-                    set {_item} to slot loop-value of event-inventory
-                    if {_item} is not air:
-                        give {_item} to player
-                        
-                close player's inventory
-                close {_partner}'s inventory
-                send "&a&lTAKAS BAŞARILI!" to player
-                send "&a&lTAKAS BAŞARILI!" to {_partner}
+        set {-takas_onay::%player%} to true
+        takasDugme({_menu}, {_dugme}, "%player%", true)
+        send "&aTakası onayladın!" to player
+        send "&eKarşı taraf takası onayladı!" to {_partner}
+        
+        if {-takas_onay::%{_partner}%} is true:
+            # Önce kayıt silinir, sonra eşyalar karşı tarafa verilir
+            takasKaydiSil(player, {_partner})
+            takasDagit({_menu}, {_taraf}, {_partner})
+            takasDagit({_menu}, {_diger}, player)
+            close player's inventory
+            close {_partner}'s inventory
+            send "&a&lTAKAS BAŞARILI!" to player
+            send "&a&lTAKAS BAŞARILI!" to {_partner}
 
-# Menü kapatıldığında takas iptal edilirse eşyaları geri verme
+on inventory drag:
+    if name of player's current inventory is "&8&lGüvenli Takas":
+        cancel event
+
+# Menü kapatılırsa takas iptal edilir ve herkes kendi eşyasını geri alır
 on inventory close:
     if name of event-inventory is "&8&lGüvenli Takas":
-        set {_partner} to {takas_aktif::%player%}
-        delete {takas_aktif::%player%}
-        delete {takas_aktif::%{_partner}%}
-        
-        # Eğer takas başarıyla bitmeden biri menüyü kapatırsa eşyaları iade et
-        if {takas_basarili::%player%} is false:
-            send "&cTakas iptal edildi, eşyaların geri verildi!" to player
-            # Sol tarafın eşyaları
-            loop 0, 1, 2, 3, 9, 10, 11, 12:
-                set {_item} to slot loop-value of event-inventory
-                if {_item} is not air:
-                    give {_item} to player
-            # Sağ tarafın eşyaları
-            loop 5, 6, 7, 8, 14, 15, 16, 17:
-                set {_item} to slot loop-value of event-inventory
-                if {_item} is not air:
-                    give {_item} to {_partner}
-                    
-            if {_partner} is online:
-                close {_partner}'s inventory
+        set {_partner} to {-takas_es::%player%}
+        if {_partner} is not set:
+            stop
+        set {_taraf} to {-takas_taraf::%player%}
+        set {_diger} to "sag"
+        if {_taraf} is "sag":
+            set {_diger} to "sol"
+            
+        takasKaydiSil(player, {_partner})
+        takasDagit(event-inventory, {_taraf}, player)
+        takasDagit(event-inventory, {_diger}, {_partner})
+        send "&cTakas iptal edildi, eşyaların geri verildi!" to player
+        if {_partner} is online:
+            send "&cKarşı taraf takası iptal etti, eşyaların geri verildi!" to {_partner}
+            close {_partner}'s inventory
 
 # ==========================================
 # 4. AİRDROP (YARDIM KUTUSU) ETKİNLİĞİ

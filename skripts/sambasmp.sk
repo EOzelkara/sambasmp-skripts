@@ -40,6 +40,16 @@ function sambaParaAl(p: offline player, n: number) :: boolean:
     remove {_n} from {para::%{_p}%}
     return true
 
+# {para::*} anahtarı UUID ise oyuncunun adını, değilse (ya da ad bilinmiyorsa) anahtarın kendisini döndürür
+function sambaIsim(k: text) :: text:
+    set {_uuid} to {_k} parsed as uuid
+    if {_uuid} is set:
+        set {_oyuncu} to offline player from {_uuid}
+        set {_ad} to name of {_oyuncu}
+        if {_ad} is set:
+            return {_ad}
+    return {_k}
+
 # Samba Coin (sadece etkinliklerden kazanılan özel para)
 function sambaCoin(p: offline player) :: number:
     if {sambacoin::%{_p}%} is not set:
@@ -1026,7 +1036,7 @@ command /zenginisec:
                 set {_zengin} to loop-index
         broadcast "&8&m----------------------------------------"
         broadcast "&6&lHAFTANIN ZENGİNİ AÇIKLANDI!"
-        broadcast "&eOyuncu: &f%{_zengin}%"
+        broadcast "&eOyuncu: &f%sambaIsim({_zengin})%"
         broadcast "&aBakiye: &6%{_max}% ₺"
         broadcast "&8&m----------------------------------------"
 
@@ -1046,7 +1056,7 @@ command /zenginler:
                     set {_kim} to loop-index
             if {_kim} is "":
                 exit loop
-            send "&e%loop-number%. &f%{_kim}% &8» &6%{_max}% ₺" to sender
+            send "&e%loop-number%. &f%sambaIsim({_kim})% &8» &6%{_max}% ₺" to sender
             delete {_k::%{_kim}%}
 
 

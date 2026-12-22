@@ -32,7 +32,7 @@ Bu betikler Paper sunucusuna ekonomi, oyuncu pazarı, klanlar, etkinlikler ve an
 
 ## Kurulum
 
-Paper 1.21.5 veya üstü, [Skript](https://github.com/SkriptLang/Skript) 2.14 veya üstü ve süreli banlar için EssentialsX gerekir. Skyblock için ayrıca `/is` komutunu sağlayan bir eklenti gerekir.
+Paper 1.21.5 veya üstü, [Skript](https://github.com/SkriptLang/Skript) 2.14 veya üstü ve süreli banlar için EssentialsX gerekir. Skyblock için ayrıca `/is` komutunu sağlayan bir eklenti gerekir. Skor tablosu için [SkBee](https://github.com/ShaneBeee/SkBee) gerekir.
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

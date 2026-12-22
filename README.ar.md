@@ -34,7 +34,7 @@
 
 ## التثبيت
 
-يتطلب Paper 1.21.5 أو أحدث و[Skript](https://github.com/SkriptLang/Skript) 2.14 أو أحدث وEssentialsX للحظر المؤقت. يحتاج سكاي بلوك أيضًا إلى إضافة توفر الأمر <code dir="ltr">/is</code>.
+يتطلب Paper 1.21.5 أو أحدث و[Skript](https://github.com/SkriptLang/Skript) 2.14 أو أحدث وEssentialsX للحظر المؤقت. يحتاج سكاي بلوك أيضًا إلى إضافة توفر الأمر <code dir="ltr">/is</code>. تحتاج لوحة النقاط إلى [SkBee](https://github.com/ShaneBeee/SkBee).
 
 </div>
 

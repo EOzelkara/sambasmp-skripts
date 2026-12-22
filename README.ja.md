@@ -32,7 +32,7 @@ Paper サーバーに経済、プレイヤー市場、クラン、イベント�
 
 ## インストール
 
-Paper 1.21.5 以降、[Skript](https://github.com/SkriptLang/Skript) 2.14 以降、期限付き BAN のための EssentialsX が必要です。スカイブロックには `/is` を提供するプラグインも必要です。
+Paper 1.21.5 以降、[Skript](https://github.com/SkriptLang/Skript) 2.14 以降、期限付き BAN のための EssentialsX が必要です。スカイブロックには `/is` を提供するプラグインも必要です。スコアボードには [SkBee](https://github.com/ShaneBeee/SkBee) が必要です。
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

@@ -32,7 +32,7 @@ These scripts add an economy, player market, clans, events and an anti-cheat to 
 
 ## Installation
 
-Requires Paper 1.21.5 or newer, [Skript](https://github.com/SkriptLang/Skript) 2.14 or newer and EssentialsX for temporary bans. Skyblock also needs a plugin that provides `/is`.
+Requires Paper 1.21.5 or newer, [Skript](https://github.com/SkriptLang/Skript) 2.14 or newer and EssentialsX for temporary bans. Skyblock also needs a plugin that provides `/is`. The scoreboard needs [SkBee](https://github.com/ShaneBeee/SkBee).
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

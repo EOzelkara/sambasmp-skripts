@@ -32,7 +32,7 @@ Estos scripts añaden economía, mercado de jugadores, clanes, eventos y un sist
 
 ## Instalación
 
-Requiere Paper 1.21.5 o posterior, [Skript](https://github.com/SkriptLang/Skript) 2.14 o posterior y EssentialsX para los baneos temporales. Skyblock también necesita un plugin que ofrezca `/is`.
+Requiere Paper 1.21.5 o posterior, [Skript](https://github.com/SkriptLang/Skript) 2.14 o posterior y EssentialsX para los baneos temporales. Skyblock también necesita un plugin que ofrezca `/is`. El marcador necesita [SkBee](https://github.com/ShaneBeee/SkBee).
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

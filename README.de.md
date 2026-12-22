@@ -32,7 +32,7 @@ Diese Skripte ergänzen einen Paper-Server um Wirtschaft, Spielermarkt, Clans, E
 
 ## Installation
 
-Benötigt Paper 1.21.5 oder neuer, [Skript](https://github.com/SkriptLang/Skript) 2.14 oder neuer und EssentialsX für zeitlich begrenzte Sperren. Skyblock braucht zusätzlich ein Plugin mit `/is`.
+Benötigt Paper 1.21.5 oder neuer, [Skript](https://github.com/SkriptLang/Skript) 2.14 oder neuer und EssentialsX für zeitlich begrenzte Sperren. Skyblock braucht zusätzlich ein Plugin mit `/is`. Für das Scoreboard wird [SkBee](https://github.com/ShaneBeee/SkBee) benötigt.
 
 ```bash
 git clone https://github.com/EOzelkara/sambasmp-skripts.git

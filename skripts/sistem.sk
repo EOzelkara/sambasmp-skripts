@@ -195,7 +195,7 @@ on load:
     add "diamond|750" to {_t::*}
     add "emerald|1000" to {_t::*}
     add "amethyst shard|30" to {_t::*}
-    add "nether quartz|40" to {_t::*}
+    add "quartz|40" to {_t::*}
     add "iron nugget|19" to {_t::*}
     add "gold nugget|25" to {_t::*}
     # ---------- BLOKLAR (tam 9 katı) ----------
@@ -291,7 +291,7 @@ on load:
     add "sugar cane|5" to {_t::*}
     add "moss block|5" to {_t::*}
     add "wheat|5" to {_t::*}
-    add "hay bale|45" to {_t::*}
+    add "hay block|45" to {_t::*}
     add "carrot|4" to {_t::*}
     add "potato|4" to {_t::*}
     add "baked potato|6" to {_t::*}
@@ -327,13 +327,13 @@ on load:
     add "blaze rod|40" to {_t::*}
     add "ghast tear|150" to {_t::*}
     add "phantom membrane|25" to {_t::*}
-    add "raw beef|6" to {_t::*}
-    add "steak|8" to {_t::*}
-    add "raw porkchop|6" to {_t::*}
+    add "beef|6" to {_t::*}
+    add "cooked beef|8" to {_t::*}
+    add "porkchop|6" to {_t::*}
     add "cooked porkchop|8" to {_t::*}
-    add "raw chicken|5" to {_t::*}
+    add "chicken|5" to {_t::*}
     add "cooked chicken|7" to {_t::*}
-    add "raw mutton|6" to {_t::*}
+    add "mutton|6" to {_t::*}
     add "cooked mutton|8" to {_t::*}
 
     # ---------- Tabloyu işle ----------

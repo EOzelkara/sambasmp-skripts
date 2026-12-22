@@ -1,0 +1,392 @@
+# =========================================================================
+#  SAMBASMP ANTICHEAT (düzenlenmiş ve geliştirilmiş sürüm)
+#
+#  GEREKSİNİM : Skript 2.14+ ve EssentialsX (30 günlük ban için /tempban)
+#  ADMİN KORUMASI: op olanlar, "samba.admin" ve "samba.anticheat.bypass"
+#  yetkisi olanlar ASLA kontrol edilmez, ASLA cezalandırılmaz.
+#
+#  CEZA SİSTEMİ (kalıcı, oyuncunun UUID'sine bağlı):
+#    1. ceza -> Oyundan atılır
+#    2. ceza -> 30 gün ban
+#    3. ceza -> Sınırsız ban
+#
+#  YANLIŞ BAN ENGELİ: Hile şüphesi tek seferde ceza vermez. Şüphe puanı
+#  birikir, ceza için aynı hileden 60 saniye içinde birkaç şüphe gerekir.
+#  Fly kontrolü sadece admini uyarır ve oyuncuyu geri çeker, ban vermez.
+# =========================================================================
+
+options:
+    yetki: samba.admin
+    bypass: samba.anticheat.bypass
+    # 0.25 saniyede en fazla kaç blok yatay gidilebilir (7 blok = yaklaşık 28 blok/sn)
+    maks_hiz: 7
+    # 1 saniyede en fazla kaç el değiştirme (F tuşu)
+    totem_limit: 8
+    # 1 saniyede en fazla kaç kristal koyma tıklaması
+    crystal_limit: 25
+    # Korumanın çalışmayacağı dünyalar (virgülle yaz). Yoksa "yok" bırak. Örnek: lobby,lobi
+    muaf_dunyalar: yok
+
+
+# =========================================================================
+# 0. YARDIMCI FONKSİYONLAR
+# =========================================================================
+
+# Admin mi? (ban korumasının ana kontrolü)
+function acAdmin(p: player) :: boolean:
+    if {_p} is op:
+        return true
+    if {_p} has permission "{@yetki}":
+        return true
+    if {_p} has permission "{@bypass}":
+        return true
+    return false
+
+# Bu oyuncu şu an kontrol dışı mı? (admin, creative, geçici muafiyet vs.)
+function acMuaf(p: player) :: boolean:
+    if {ac_kapali} is true:
+        return true
+    if acAdmin({_p}) is true:
+        return true
+    if gamemode of {_p} is creative:
+        return true
+    if gamemode of {_p} is spectator:
+        return true
+    if "{@muaf_dunyalar}" contains name of world of {_p}:
+        return true
+    set {_u} to "%uuid of {_p}%"
+    if {-ac_gorac::%{_u}%} is set:
+        if now is before {-ac_gorac::%{_u}%}:
+            return true
+    return false
+
+# Işınlanma, giriş, canlanma gibi durumlarda kısa süre kontrolü durdur
+function acGorac(p: player, sn: number):
+    set {_u} to "%uuid of {_p}%"
+    set {-ac_gorac::%{_u}%} to ({_sn} seconds) after now
+    set {-ac_konum::%{_u}%} to location of {_p}
+    delete {-ac_hover::%{_u}%}
+    delete {-ac_bf::%{_u}%}
+    delete {-ac_bf_y::%{_u}%}
+
+# Hileci şüphelisini geri çek (geri çekmenin kendisi muafiyet vermesin)
+function acGeriGonder(p: player, l: location):
+    set {_u} to "%uuid of {_p}%"
+    set {-ac_setback::%{_u}%} to true
+    teleport {_p} to {_l}
+    delete {-ac_setback::%{_u}%}
+    set {-ac_konum::%{_u}%} to {_l}
+
+# Tüm yetkililere ve konsola uyarı gönder
+function acBildir(mesaj: text):
+    loop all players:
+        if loop-player has permission "{@yetki}":
+            send {_mesaj} to loop-player
+    send {_mesaj} to console
+
+# Şüphe puanı: limit kadar birikirse ceza verilir. limit 0 ise sadece uyarı verir.
+function acBayrak(p: player, kod: text, sebep: text, limit: number):
+    if acMuaf({_p}) is true:
+        stop
+    set {_u} to "%uuid of {_p}%"
+    # 60 saniye içinde yeni şüphe gelmezse puan sıfırlanır
+    if {-ac_vl_t::%{_u}%::%{_kod}%} is set:
+        if difference between {-ac_vl_t::%{_u}%::%{_kod}%} and now > 60 seconds:
+            delete {-ac_vl::%{_u}%::%{_kod}%}
+    set {-ac_vl_t::%{_u}%::%{_kod}%} to now
+    add 1 to {-ac_vl::%{_u}%::%{_kod}%}
+    set {_vl} to {-ac_vl::%{_u}%::%{_kod}%}
+    if {_limit} > 0:
+        acBildir("&c&lAC &8» &e%{_p}% &7şüpheli: &f%{_sebep}% &8(&c%{_vl}%&8/&c%{_limit}%&8)")
+        if {_vl} >= {_limit}:
+            delete {-ac_vl::%{_u}%::%{_kod}%}
+            hileCezalandir({_p}, {_sebep})
+    else:
+        acBildir("&c&lAC &8» &e%{_p}% &7şüpheli: &f%{_sebep}% &8(sadece uyarı, ceza yok)")
+
+# Asıl ceza fonksiyonu
+function hileCezalandir(p: player, sebep: text):
+    # ADMİNLER ASLA CEZALANDIRILAMAZ
+    if acAdmin({_p}) is true:
+        stop
+    if {_p} is not online:
+        stop
+    set {_u} to "%uuid of {_p}%"
+    add 1 to {ac_ihlal::%{_u}%}
+    set {_sayi} to {ac_ihlal::%{_u}%}
+    delete {-ac_vl::%{_u}%::*}
+    log "[%now%] %{_p}% | %{_sebep}% | Ceza no: %{_sayi}%" to "anticheat.log"
+
+    if {_sayi} is 1:
+        broadcast "&c&lKORUMA &8» &e%{_p}% &7hile şüphesiyle sunucudan atıldı! &8(&c1/3&8)"
+        kick {_p} due to "&c&lSAMBASMP ANTICHEAT%nl%&7Algılanan Hile: &e%{_sebep}%%nl%&c1/3 İhlal: Tekrarında 30 gün ban yiyeceksin!"
+    else if {_sayi} is 2:
+        broadcast "&c&lKORUMA &8» &e%{_p}% &7hile kullanımı sebebiyle &c30 GÜN &7banlandı! &8(&c2/3&8)"
+        execute console command "tempban %{_p}% 30d &c&lSAMBASMP ANTICHEAT &8| &7Sebep: %{_sebep}% (2. İhlal)"
+    else:
+        broadcast "&c&lKORUMA &8» &e%{_p}% &7sürekli hile kullanımı sebebiyle &cSINIRSIZ &7banlandı! &8(&c3/3&8)"
+        execute console command "ban %{_p}% &c&lSAMBASMP ANTICHEAT &8| &7Sebep: %{_sebep}% (Sınırsız Ban)"
+
+
+# =========================================================================
+# 1. ADMİN KOMUTLARI
+# =========================================================================
+
+# /ihlalsifirla <oyuncu>
+command /ihlalsifirla [<offline player>]:
+    permission: {@yetki}
+    permission message: &cBu komutu sadece adminler kullanabilir!
+    trigger:
+        if arg-1 is set:
+            delete {ac_ihlal::%uuid of arg-1%}
+            delete {anticheat_ihlal::%arg-1%}
+            send "&a%arg-1% &7adlı oyuncunun hile ihlal geçmişi sıfırlandı." to sender
+        else:
+            send "&cKullanım: &e/ihlalsifirla <oyuncu>" to sender
+
+# /ihlalbak <oyuncu>
+command /ihlalbak [<offline player>]:
+    permission: {@yetki}
+    permission message: &cBu komutu sadece adminler kullanabilir!
+    trigger:
+        if arg-1 is not set:
+            send "&cKullanım: &e/ihlalbak <oyuncu>" to sender
+            stop
+        set {_s} to 0
+        if {ac_ihlal::%uuid of arg-1%} is set:
+            set {_s} to {ac_ihlal::%uuid of arg-1%}
+        send "&c&lAC &8» &e%arg-1% &7ceza sayısı: &c%{_s}%&8/&c3" to sender
+
+# /anticheat <ac|kapat|durum>
+command /anticheat [<text>]:
+    permission: {@yetki}
+    permission message: &cBu komutu sadece adminler kullanabilir!
+    trigger:
+        if arg-1 is "kapat":
+            set {ac_kapali} to true
+            send "&c&lAC &8» &7Anticheat &ckapatıldı&7." to sender
+        else if arg-1 is "ac":
+            delete {ac_kapali}
+            send "&c&lAC &8» &7Anticheat &aaçıldı&7." to sender
+        else:
+            if {ac_kapali} is true:
+                send "&c&lAC &8» &7Durum: &cKAPALI &8| &7/anticheat ac" to sender
+            else:
+                send "&c&lAC &8» &7Durum: &aAÇIK &8| &7/anticheat kapat" to sender
+
+
+# =========================================================================
+# 2. CHAT SPAM KORUMASI
+# =========================================================================
+on chat:
+    if acAdmin(player) is true:
+        stop
+    set {_u} to "%uuid of player%"
+    if {-ac_chat_t::%{_u}%} is set:
+        set {_gecen} to difference between {-ac_chat_t::%{_u}%} and now
+        if {_gecen} is less than 1.2 seconds:
+            cancel event
+            send "&cAşırı hızlı mesaj gönderiyorsun! Lütfen biraz bekle." to player
+            stop
+        if message is {-ac_chat_m::%{_u}%}:
+            if {_gecen} is less than 8 seconds:
+                cancel event
+                send "&cAynı mesajı tekrar tekrar gönderme!" to player
+                stop
+    set {-ac_chat_t::%{_u}%} to now
+    set {-ac_chat_m::%{_u}%} to message
+
+
+# =========================================================================
+# 3. AUTO TOTEM (AŞIRI HIZLI EL DEĞİŞTİRME)
+# =========================================================================
+on swap hand items:
+    if acMuaf(player) is true:
+        stop
+    set {_u} to "%uuid of player%"
+    if {-ac_swap_t::%{_u}%} is set:
+        if difference between {-ac_swap_t::%{_u}%} and now > 1 second:
+            set {-ac_swap_t::%{_u}%} to now
+            set {-ac_swap::%{_u}%} to 0
+    else:
+        set {-ac_swap_t::%{_u}%} to now
+        set {-ac_swap::%{_u}%} to 0
+    add 1 to {-ac_swap::%{_u}%}
+    if {-ac_swap::%{_u}%} >= {@totem_limit}:
+        cancel event
+        set {-ac_swap::%{_u}%} to 0
+        acBayrak(player, "totem", "Auto-Totem / Anormal El Değiştirme", 2)
+
+
+# =========================================================================
+# 4. AUTO CRYSTAL (AŞIRI HIZLI KRİSTAL TIKLAMA)
+# =========================================================================
+on right click with end crystal:
+    if acMuaf(player) is true:
+        stop
+    set {_gecerli} to false
+    if event-block is obsidian:
+        set {_gecerli} to true
+    if event-block is bedrock:
+        set {_gecerli} to true
+    if {_gecerli} is not true:
+        stop
+    set {_u} to "%uuid of player%"
+    if {-ac_cr_t::%{_u}%} is set:
+        if difference between {-ac_cr_t::%{_u}%} and now > 1 second:
+            set {-ac_cr_t::%{_u}%} to now
+            set {-ac_cr::%{_u}%} to 0
+    else:
+        set {-ac_cr_t::%{_u}%} to now
+        set {-ac_cr::%{_u}%} to 0
+    add 1 to {-ac_cr::%{_u}%}
+    if {-ac_cr::%{_u}%} >= {@crystal_limit}:
+        cancel event
+        set {-ac_cr::%{_u}%} to 0
+        acBayrak(player, "crystal", "Auto-Crystal CPS Hilesi", 2)
+
+
+# =========================================================================
+# 5. MUAFİYET OLAYLARI (yanlış tespiti önlemek için)
+# =========================================================================
+on join:
+    acGorac(player, 6)
+
+on respawn:
+    acGorac(player, 4)
+
+on world change:
+    acGorac(player, 3)
+
+on teleport:
+    if player is not set:
+        stop
+    if {-ac_setback::%uuid of player%} is set:
+        stop
+    acGorac(player, 3)
+
+# Hasar alınca kısa süre hız kontrolü yapma (patlama / geri savrulma)
+on damage of player:
+    set {-ac_hasar::%uuid of victim%} to (3 seconds) after now
+
+on quit:
+    set {_u} to "%uuid of player%"
+    delete {-ac_konum::%{_u}%}
+    delete {-ac_zemin::%{_u}%}
+    delete {-ac_hover::%{_u}%}
+    delete {-ac_bf::%{_u}%}
+    delete {-ac_bf_y::%{_u}%}
+    delete {-ac_vl::%{_u}%::*}
+    delete {-ac_vl_t::%{_u}%::*}
+    delete {-ac_chat_t::%{_u}%}
+    delete {-ac_chat_m::%{_u}%}
+    delete {-ac_swap::%{_u}%}
+    delete {-ac_swap_t::%{_u}%}
+    delete {-ac_cr::%{_u}%}
+    delete {-ac_cr_t::%{_u}%}
+    delete {-ac_gorac::%{_u}%}
+    delete {-ac_hasar::%{_u}%}
+    delete {-ac_setback::%{_u}%}
+
+
+# =========================================================================
+# 6. HAREKET KONTROLLERİ: BOATFLY, HIZ/IŞINLANMA, FLY
+# =========================================================================
+# Oyuncu bir araçtayken "player move" olayı çalışmadığı için (BoatFly eski
+# kodda hiç yakalanamıyordu) tüm hareket kontrolleri zamanlayıcıyla yapılır.
+every 5 ticks:
+    if {ac_kapali} is true:
+        stop
+    loop all players:
+        set {_p} to loop-player
+        set {_u} to "%uuid of {_p}%"
+        set {_loc} to location of {_p}
+        set {_onceki} to {-ac_konum::%{_u}%}
+        set {-ac_konum::%{_u}%} to {_loc}
+        if {_onceki} is not set:
+            continue
+        if acMuaf({_p}) is true:
+            delete {-ac_hover::%{_u}%}
+            delete {-ac_bf::%{_u}%}
+            delete {-ac_bf_y::%{_u}%}
+            continue
+        if world of {_onceki} is not world of {_loc}:
+            continue
+
+        # ---------- ARAÇ KONTROLÜ (BoatFly) ----------
+        set {_v} to vehicle of {_p}
+        if {_v} is set:
+            if {_v} is a boat:
+                set {_vl} to location of {_v}
+                set {_havada} to false
+                if block at {_vl} is air:
+                    if block at ({_vl} ~ vector(0, -1, 0)) is air:
+                        if block at ({_vl} ~ vector(0, -2, 0)) is air:
+                            set {_havada} to true
+                if {_havada} is true:
+                    set {_by} to y-coordinate of {_vl}
+                    if {-ac_bf_y::%{_u}%} is set:
+                        set {_vdy} to {_by} - {-ac_bf_y::%{_u}%}
+                        if {_vdy} >= -0.05:
+                            add 1 to {-ac_bf::%{_u}%}
+                        else:
+                            delete {-ac_bf::%{_u}%}
+                    set {-ac_bf_y::%{_u}%} to {_by}
+                    if {-ac_bf::%{_u}%} >= 8:
+                        delete {-ac_bf::%{_u}%}
+                        dismount {_p}
+                        acBayrak({_p}, "boatfly", "BoatFly / Araçla Uçma Hilesi", 3)
+                else:
+                    delete {-ac_bf::%{_u}%}
+                    delete {-ac_bf_y::%{_u}%}
+            continue
+        delete {-ac_bf::%{_u}%}
+        delete {-ac_bf_y::%{_u}%}
+
+        # ---------- ÖZEL DURUMLAR (kontrol dışı bırakılanlar) ----------
+        set {_ozel} to false
+        if {_p} is gliding:
+            set {_ozel} to true
+        if {_p} is flying:
+            set {_ozel} to true
+        if {_p}'s tool is trident:
+            set {_ozel} to true
+        if {_p}'s offhand tool is trident:
+            set {_ozel} to true
+        if {-ac_hasar::%{_u}%} is set:
+            if now is before {-ac_hasar::%{_u}%}:
+                set {_ozel} to true
+        if {_ozel} is true:
+            delete {-ac_hover::%{_u}%}
+            continue
+
+        # ---------- HIZ / ANİ IŞINLANMA ----------
+        set {_dx} to x-coordinate of {_loc} - x-coordinate of {_onceki}
+        set {_dz} to z-coordinate of {_loc} - z-coordinate of {_onceki}
+        set {_dy} to y-coordinate of {_loc} - y-coordinate of {_onceki}
+        set {_yatay} to sqrt(({_dx} * {_dx}) + ({_dz} * {_dz}))
+        if {_yatay} > {@maks_hiz}:
+            acGeriGonder({_p}, {_onceki})
+            acBayrak({_p}, "hiz", "Anormal Hız / Işınlanma Hilesi", 5)
+            continue
+
+        # ---------- FLY (havada asılı kalma) - sadece uyarı + geri çekme ----------
+        set {_hava} to false
+        if block at {_loc} is air:
+            if block at ({_loc} ~ vector(0, -1, 0)) is air:
+                if block at ({_loc} ~ vector(0, -2, 0)) is air:
+                    if block at ({_loc} ~ vector(0, -3, 0)) is air:
+                        set {_hava} to true
+        if {_hava} is true:
+            if abs({_dy}) < 0.03:
+                add 1 to {-ac_hover::%{_u}%}
+                if {-ac_hover::%{_u}%} >= 16:
+                    delete {-ac_hover::%{_u}%}
+                    if {-ac_zemin::%{_u}%} is set:
+                        acGeriGonder({_p}, {-ac_zemin::%{_u}%})
+                    acBayrak({_p}, "fly", "Fly / Havada Asılı Kalma", 0)
+            else:
+                delete {-ac_hover::%{_u}%}
+        else:
+            delete {-ac_hover::%{_u}%}
+            set {-ac_zemin::%{_u}%} to {_loc}

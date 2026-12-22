@@ -1,0 +1,124 @@
+# ==========================================
+# 1. BAŞLANGIÇ KİTİ (OTOMATİK VERİLME)
+# ==========================================
+# Oyuncu öldükten sonra yeniden doğduğunda
+on respawn:
+    if {oyun_modu::%player%} is "survival":
+        wait 10 ticks
+        equip player with leather helmet
+        equip player with leather chestplate
+        equip player with leather leggings
+        equip player with leather boots
+        give stone sword to player
+        give 16 cooked beef to player
+        send "&aÖldüğün için Başlangıç Kiti otomatik olarak verildi!" to player
+
+# Oyuncu Lobi'den Survival dünyasına ilk defa girdiğinde
+on command "/survival":
+    wait 20 ticks
+    if {ilk_kit_aldi::%player%} is not set:
+        set {ilk_kit_aldi::%player%} to true
+        equip player with leather helmet
+        equip player with leather chestplate
+        equip player with leather leggings
+        equip player with leather boots
+        give stone sword to player
+        give 16 cooked beef to player
+        send "&aSunucuya başladığın için Başlangıç Kiti verildi! İyi oyunlar." to player
+
+# ==========================================
+# 2. KİT MENÜSÜ (/kit)
+# ==========================================
+command /kit:
+    trigger:
+        set {_gui} to chest inventory with 3 rows named "&8&lKit Menüsü"
+        
+        loop 27 times:
+            set slot loop-number - 1 of {_gui} to black stained glass pane named " "
+            
+        # Başlangıç Kiti
+        set slot 11 of {_gui} to leather chestplate named "&7&lBaşlangıç Kiti" with lore "&7Bu kit sunucuya ilk girdiğinde" and "&7ve öldüğünde sana &aotomatik &7verilir." and "" and "&c[Tıklanmaz]"
+        
+        # Ortalama Kit
+        set slot 13 of {_gui} to diamond chestplate named "&b&lOrtalama Kit" with lore "&7İçerik: &fFull Elmas Set, Elmas Kılıç, Kazma, Balta, 16 Altın Elma" and "&7Gereksinim: &5ÜST SEVİYE &7veya &6KRAL" and "&7Süre: &a24 Saatte 1 Alınabilir" and "" and "&a[Almak İçin Tıkla]"
+        
+        # Üst Seviye Kit
+        set slot 15 of {_gui} to netherite chestplate named "&5&lÜst Seviye Kit" with lore "&7İçerik: &fFull Netherite Set, Netherite Kılıç, Kazma, Balta, 64 Altın Elma" and "&7Gereksinim: &6KRAL" and "&7Süre: &a24 Saatte 1 Alınabilir" and "" and "&a[Almak İçin Tıkla]"
+        
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&8&lKit Menüsü":
+        cancel event
+        
+        # Oyuncunun rankındaki renk kodlarını (&c, &l vb.) temizleyip düz yazıya çeviriyoruz
+        set {_rank} to uncolored {ozel_rank::%player%}
+        if {_rank} is not set:
+            set {_rank} to "NORMAL"
+            
+        # ----------------------------------------
+        # BAŞLANGIÇ KİTİ TIKLAMASI
+        # ----------------------------------------
+        if index of event-slot is 11:
+            send "&cBu kiti menüden almana gerek yok, öldüğünde otomatik verilir!" to player
+            
+        # ----------------------------------------
+        # ORTALAMA KİT
+        # ----------------------------------------
+        else if index of event-slot is 13:
+            close player's inventory
+            
+            # Rank Kontrolü: ÜST SEVİYE veya KRAL değilse engelle
+            if {_rank} is not "ÜST SEVİYE":
+                if {_rank} is not "KRAL":
+                    send "&cBu kiti almak için &5ÜST SEVİYE &cveya &6KRAL &crankına sahip olmalısın!" to player
+                    stop
+                
+            # 24 Saatlik Bekleme Süresi
+            set {_bekleme} to difference between {kit_ortalama::%player%} and now
+            if {_bekleme} is less than 24 hours:
+                set {_kalan} to difference between 24 hours and {_bekleme}
+                send "&cBu kiti tekrar almak için &e%{_kalan}% &cbeklemelisin!" to player
+                stop
+                
+            # Eşyaları Ver
+            set {kit_ortalama::%player%} to now
+            give diamond helmet to player
+            give diamond chestplate to player
+            give diamond leggings to player
+            give diamond boots to player
+            give diamond sword to player
+            give diamond pickaxe to player
+            give diamond axe to player
+            give 16 golden apple to player
+            send "&aOrtalama Kit başarıyla çantana eklendi!" to player
+            
+        # ----------------------------------------
+        # ÜST SEVİYE KİT
+        # ----------------------------------------
+        else if index of event-slot is 15:
+            close player's inventory
+            
+            # Rank Kontrolü: Sadece KRAL alabilir
+            if {_rank} is not "KRAL":
+                send "&cBu kiti almak için &6KRAL &crankına sahip olmalısın!" to player
+                stop
+                
+            # 24 Saatlik Bekleme Süresi
+            set {_bekleme} to difference between {kit_ust::%player%} and now
+            if {_bekleme} is less than 24 hours:
+                set {_kalan} to difference between 24 hours and {_bekleme}
+                send "&cBu kiti tekrar almak için &e%{_kalan}% &cbeklemelisin!" to player
+                stop
+                
+            # Eşyaları Ver
+            set {kit_ust::%player%} to now
+            give netherite helmet to player
+            give netherite chestplate to player
+            give netherite leggings to player
+            give netherite boots to player
+            give netherite sword to player
+            give netherite pickaxe to player
+            give netherite axe to player
+            give 64 golden apple to player
+            send "&aÜst Seviye Kit başarıyla çantana eklendi!" to player

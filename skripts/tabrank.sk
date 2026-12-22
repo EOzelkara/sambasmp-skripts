@@ -1,0 +1,56 @@
+# ==========================================
+# TAB LİSTESİ VE KAFANIN ÜSTÜ (NAMETAG) RANK SİSTEMİ
+# ==========================================
+
+on load:
+    # Vanilla Minecraft'ın komut bilgi mesajlarını gizler (Ekstra güvenlik)
+    execute console command "gamerule sendCommandFeedback false"
+    
+    execute console command "team add r_normal"
+    execute console command "team add r_ustsamba"
+    execute console command "team add r_king"
+    
+    execute console command "team modify r_normal prefix {""text"":""NORMAL | "",""color"":""white""}"
+    execute console command "team modify r_normal color black"
+    
+    execute console command "team modify r_ustsamba prefix {""text"":""ÜST SAMBA | "",""color"":""yellow"",""bold"":true}"
+    execute console command "team modify r_ustsamba color black"
+    
+    execute console command "team modify r_king prefix {""text"":""KİNG | "",""color"":""red"",""bold"":true}"
+    execute console command "team modify r_king color black"
+
+every 2 seconds:
+    loop all players:
+        set {_rank} to {ozel_rank::%loop-player%}
+        if {_rank} is not set:
+            set {_rank} to "NORMAL"
+            
+        set {_temizrank} to uncolored {_rank}
+        
+        # 1. NORMAL RANK
+        if {_temizrank} contains "NORMAL":
+            set loop-player's tab list name to "&fNORMAL &0| &0%loop-player%"
+            
+            # Eğer zaten r_normal takımındaysa komutu boşuna çalıştırmaz (Sohbeti spamlamaz)
+            if {suanki_takim::%loop-player%} is not "r_normal":
+                execute console command "team join r_normal %loop-player%"
+                set {suanki_takim::%loop-player%} to "r_normal"
+                
+        # 2. ÜST SAMBA RANK
+        else if {_temizrank} contains "ÜST SAMBA":
+            set loop-player's tab list name to "&e&lÜST SAMBA &0| &0%loop-player%"
+            
+            if {suanki_takim::%loop-player%} is not "r_ustsamba":
+                execute console command "team join r_ustsamba %loop-player%"
+                set {suanki_takim::%loop-player%} to "r_ustsamba"
+                
+        # 3. KİNG RANK
+        else if {_temizrank} contains "KİNG":
+            set loop-player's tab list name to "&c&lKİNG &0| &0%loop-player%"
+            
+            if {suanki_takim::%loop-player%} is not "r_king":
+                execute console command "team join r_king %loop-player%"
+                set {suanki_takim::%loop-player%} to "r_king"
+                
+        else:
+            set loop-player's tab list name to "&7%{_rank}% &0| &0%loop-player%"

@@ -1,0 +1,183 @@
+# Lobi, Survival ve Skyblock geçişleri (giriş/kayıt sistemi bu repoda yer almaz)
+# ==========================================
+# 3. GELİŞMİŞ LOBİ VE ÇİFT ÇANTA SİSTEMİ
+# ==========================================
+command /lobi:
+    aliases: /lobby
+    trigger:
+        if {lobide::%player%} is true:
+            send "&cZaten lobidesin!" to player
+            stop
+            
+        if {oyun_modu::%player%} is "skyblock":
+            set {sb_konum::%player%} to player's location
+            set {sb_kask::%player%} to player's helmet
+            set {sb_gogusluk::%player%} to player's chestplate
+            set {sb_pantolon::%player%} to player's leggings
+            set {sb_bot::%player%} to player's boots
+            delete {sb_canta::%player%::*}
+            loop 36 times:
+                set {_slot} to loop-number - 1
+                set {sb_canta::%player%::%{_slot}%} to slot {_slot} of player's inventory
+                
+        else if {oyun_modu::%player%} is "survival":
+            set {eski_konum::%player%} to player's location
+            set {eski_kask::%player%} to player's helmet
+            set {eski_gogusluk::%player%} to player's chestplate
+            set {eski_pantolon::%player%} to player's leggings
+            set {eski_bot::%player%} to player's boots
+            delete {eski_canta::%player%::*}
+            loop 36 times:
+                set {_slot} to loop-number - 1
+                set {eski_canta::%player%::%{_slot}%} to slot {_slot} of player's inventory
+                
+        clear player's inventory
+        set player's gamemode to adventure
+        set {lobide::%player%} to true
+        set {oyun_modu::%player%} to "lobi"
+        
+        teleport player to location at 0, 71, -15 in world "world"
+        set slot 4 of player's inventory to compass named "&a&lOyun Seçimi" with lore "&7Sağ tıkla ve oyun modunu seç."
+        send "&bLobiye giriş yaptın." to player
+
+# ==========================================
+# 4. OYUN SEÇİM MENÜSÜ
+# ==========================================
+on right click:
+    if {lobide::%player%} is true:
+        if player's tool is compass:
+            if name of player's tool is "&a&lOyun Seçimi":
+                cancel event
+                set {_gui} to chest inventory with 3 rows named "&8&lOyun Modunu Seç"
+                
+                loop 27 times:
+                    set slot loop-number - 1 of {_gui} to black stained glass pane named " "
+                    
+                set slot 11 of {_gui} to dirt named "&a&lHayatta Kalma (Survival)" with lore "&7Normal SMP dünyasına dön."
+                set slot 15 of {_gui} to grass block named "&b&lSkyblock" with lore "&7Sana özel adanda hayatta kal."
+                
+                open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&8&lOyun Modunu Seç":
+        cancel event
+        if index of event-slot is 11:
+            close player's inventory
+            execute player command "/survival"
+        else if index of event-slot is 15:
+            close player's inventory
+            execute player command "/skyblock"
+        stop
+        
+    if {lobide::%player%} is true:
+        cancel event
+
+# ==========================================
+# 5. SURVIVAL MODU (YENİ RTP SİSTEMİ EKLENDİ)
+# ==========================================
+command /survival:
+    trigger:
+        if {oyun_modu::%player%} is "survival":
+            send "&cZaten survival modundasın!" to player
+            stop
+            
+        delete {lobide::%player%}
+        set {oyun_modu::%player%} to "survival"
+        set player's gamemode to survival
+        clear player's inventory
+        
+        if {eski_kask::%player%} is set:
+            set player's helmet to {eski_kask::%player%}
+            set player's chestplate to {eski_gogusluk::%player%}
+            set player's leggings to {eski_pantolon::%player%}
+            set player's boots to {eski_bot::%player%}
+            loop 36 times:
+                set {_slot} to loop-number - 1
+                set slot {_slot} of player's inventory to {eski_canta::%player%::%{_slot}%}
+            
+        # Eğer oyuncu daha önce oynamışsa (Eski konumu varsa)
+        if {eski_konum::%player%} is set:
+            teleport player to {eski_konum::%player%}
+            send "&aSurvival dünyasına, eşyalarınla birlikte geri döndün!" to player
+            
+        # Eğer oyuncu İLK DEFA Survival'a geçiyorsa (Güvenli RTP atar)
+        else:
+            send "&eSurvival dünyasına ilk adımın... Güvenli bir yer aranıyor!" to player
+            set {_bulundu} to false
+            loop 20 times:
+                if {_bulundu} is false:
+                    # -5000 ile 5000 blok arasında rastgele yer seçer
+                    set {_x} to random integer between -5000 and 5000
+                    set {_z} to random integer between -5000 and 5000
+                    set {_loc} to highest solid block at location at {_x}, 0, {_z} in world "world"
+                    
+                    # Seçtiği zemin su veya lav değilse ışınlar
+                    if block at {_loc} is not water or lava:
+                        set {_bulundu} to true
+                        add 1 to y-coordinate of {_loc}
+                        teleport player to {_loc}
+                        send "&aRastgele bir bölgeye ışınlandın! Maceran başlıyor." to player
+                        
+            # Olur da 20 denemede güvenli yer bulamazsa merkeze yakın bir tepeye atar
+            if {_bulundu} is false:
+                set {_loc} to highest solid block at location at 250, 0, 250 in world "world"
+                add 1 to y-coordinate of {_loc}
+                teleport player to {_loc}
+                send "&aGüvenli bir bölgeye ışınlandın! Maceran başlıyor." to player
+
+# ==========================================
+# 6. SKYBLOCK MODU
+# ==========================================
+command /skyblock:
+    trigger:
+        if {oyun_modu::%player%} is "skyblock":
+            send "&cZaten skyblock modundasın!" to player
+            stop
+            
+        delete {lobide::%player%}
+        set {oyun_modu::%player%} to "skyblock"
+        set player's gamemode to survival
+        clear player's inventory
+        
+        if {sb_kask::%player%} is set:
+            set player's helmet to {sb_kask::%player%}
+            set player's chestplate to {sb_gogusluk::%player%}
+            set player's leggings to {sb_pantolon::%player%}
+            set player's boots to {sb_bot::%player%}
+            loop 36 times:
+                set {_slot} to loop-number - 1
+                set slot {_slot} of player's inventory to {sb_canta::%player%::%{_slot}%}
+                
+        execute player command "/is"
+        send "&b&lSKYBLOCK &8» &aGerçek Skyblock dünyasına aktarıldın!" to player
+
+command /ada:
+    trigger:
+        if {oyun_modu::%player%} is not "skyblock":
+            send "&cBu komutu sadece Skyblock modundayken kullanabilirsin!" to player
+            stop
+        execute player command "/is"
+
+# ==========================================
+# 7. LOBİ KORUMALARI
+# ==========================================
+on drop:
+    if {lobide::%player%} is true:
+        cancel event
+on damage of player:
+    if {lobide::%victim%} is true:
+        cancel event
+on damage:
+    if attacker is a player:
+        if {lobide::%attacker%} is true:
+            cancel event
+            send "&cLobide kimseye saldıramazsın!" to attacker
+on break:
+    if {lobide::%player%} is true:
+        cancel event
+on place:
+    if {lobide::%player%} is true:
+        cancel event
+on hunger meter change:
+    if {lobide::%player%} is true:
+        cancel event

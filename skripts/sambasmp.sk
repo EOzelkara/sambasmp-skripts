@@ -1,0 +1,1272 @@
+# =========================================================================
+#  SAMBASMP ANA SKRIPT  (düzenlenmiş ve genişletilmiş sürüm)
+#  Discord: https://discord.gg/DAVET-KODUN
+#
+#  GEREKSİNİM : Skript 2.14 veya üstü (yeni partikül sistemi: "draw ... particles")
+#  SUNUCU     : Minecraft 1.21.5+ (hologramlar bu sürümün komut biçimini kullanır)
+#
+#  PARA SİSTEMİ: Eski skriptindeki {para::oyuncu} değişkeni kullanılıyor.
+#  Vault ekonomisi kullanıyorsan, aşağıdaki "PARA FONKSİYONLARI" bölümündeki
+#  yorum satırlarına bak, 3 fonksiyonu değiştirmen yeterli.
+# =========================================================================
+
+options:
+    discord: https://discord.gg/DAVET-KODUN
+    prefix: &6&lSAMBASMP &8»&r
+    yetki: samba.admin
+
+
+# =========================================================================
+# BÖLÜM 0: PARA FONKSİYONLARI
+# =========================================================================
+# VAULT KULLANIYORSAN şu 3 fonksiyonun içini şöyle değiştir:
+#   sambaPara     -> return balance of {_p}
+#   sambaParaEkle -> add {_n} to balance of {_p}
+#   sambaParaAl   -> if balance of {_p} < {_n}: return false
+#                    remove {_n} from balance of {_p}
+#                    return true
+
+function sambaPara(p: offline player) :: number:
+    if {para::%{_p}%} is not set:
+        return 0
+    return {para::%{_p}%}
+
+function sambaParaEkle(p: offline player, n: number):
+    add {_n} to {para::%{_p}%}
+
+function sambaParaAl(p: offline player, n: number) :: boolean:
+    if sambaPara({_p}) < {_n}:
+        return false
+    remove {_n} from {para::%{_p}%}
+    return true
+
+# Samba Coin (sadece etkinliklerden kazanılan özel para)
+function sambaCoin(p: offline player) :: number:
+    if {sambacoin::%{_p}%} is not set:
+        return 0
+    return {sambacoin::%{_p}%}
+
+function sambaCoinAl(p: offline player, n: number) :: boolean:
+    if sambaCoin({_p}) < {_n}:
+        return false
+    remove {_n} from {sambacoin::%{_p}%}
+    return true
+
+function sambaSes(ses: text, l: location):
+    loop all players in radius 25 around {_l}:
+        play sound {_ses} to loop-player
+
+
+# =========================================================================
+# BÖLÜM 1: KOZMETİK MAĞAZASI (PARAYLA SATIN ALINIR)
+# =========================================================================
+# Kategoriler: aura, ok (ok izi), oldur (öldürme efekti), olum (ölme efekti)
+# Satın alınan kozmetikler oyuncuya kalıcı olarak kaydedilir.
+
+function sambaKozTanimla(id: text, tur: text, isim: text, fiyat: number, birim: text, ikon: itemtype, aciklama: text):
+    set {-koz::%{_id}%::tur} to {_tur}
+    set {-koz::%{_id}%::isim} to {_isim}
+    set {-koz::%{_id}%::fiyat} to {_fiyat}
+    set {-koz::%{_id}%::birim} to {_birim}
+    set {-koz::%{_id}%::ikon} to {_ikon}
+    set {-koz::%{_id}%::aciklama} to {_aciklama}
+    add {_id} to {-koz_kat::%{_tur}%::*}
+
+# --- AURALAR ---
+on load:
+    delete {-koz_kat::aura::*}
+    set {-koz_katad::aura} to "Auralar"
+    sambaKozTanimla("aura_hale", "aura", "&fMelek Halesi", 2500, "para", feather, "&7Başının üstünde ışıl ışıl bir hale.")
+    sambaKozTanimla("aura_alev", "aura", "&cAlev Aurası", 3000, "para", blaze powder, "&7Etrafında ateşler dans eder.")
+    sambaKozTanimla("aura_kalp", "aura", "&dKalp Yağmuru", 3500, "para", pink dye, "&7Başından kalpler yağar.")
+    sambaKozTanimla("aura_buyu", "aura", "&5Büyücü Çemberi", 4000, "para", enchanted book, "&7Büyülü ışıltılar seni sarar.")
+    sambaKozTanimla("aura_kar", "aura", "&bKar Tanesi", 4500, "para", snowball, "&7Kar taneleri etrafında süzülür.")
+    sambaKozTanimla("aura_ruh", "aura", "&3Ruh Ateşi", 5000, "para", soul lantern, "&7Ayaklarında ruhlar dolaşır.")
+    sambaKozTanimla("aura_ender", "aura", "&8Ender Girdabı", 6000, "para", ender pearl, "&7Etrafında portal parçacıkları döner.")
+    sambaKozTanimla("aura_gokkus", "aura", "&6&lGökkuşağı Sarmalı", 150, "coin", nether star, "&7Renkli bir sarmal seni çevreler.")
+
+# --- OK İZLERİ ---
+on load:
+    delete {-koz_kat::ok::*}
+    set {-koz_katad::ok} to "Ok İzleri"
+    sambaKozTanimla("ok_duman", "ok", "&7Duman İzi", 1500, "para", gunpowder, "&7Attığın okun ardından duman çıkar.")
+    sambaKozTanimla("ok_alev", "ok", "&cAlev İzi", 2500, "para", fire charge, "&7Okun ateş izi bırakır.")
+    sambaKozTanimla("ok_kalp", "ok", "&dKalp İzi", 3000, "para", pink dye, "&7Okun kalpler bırakır.")
+    sambaKozTanimla("ok_buyu", "ok", "&5Büyü İzi", 3500, "para", amethyst shard, "&7Okun büyülü ışıltılar saçar.")
+    sambaKozTanimla("ok_ender", "ok", "&8Ender İzi", 4000, "para", chorus fruit, "&7Okun portal izi bırakır.")
+    sambaKozTanimla("ok_yildiz", "ok", "&eYıldız İzi", 5000, "para", end rod, "&7Okun yıldız tozu bırakır.")
+
+# --- ÖLDÜRME EFEKTLERİ ---
+on load:
+    delete {-koz_kat::oldur::*}
+    set {-koz_katad::oldur} to "Öldürme Efektleri"
+    sambaKozTanimla("oldur_kalp", "oldur", "&dKalp Patlaması", 4000, "para", golden apple, "&7Rakibini öldürünce kalpler saçılır.")
+    sambaKozTanimla("oldur_ruh", "oldur", "&3Ruh Yükselişi", 5000, "para", soul sand, "&7Rakibinin ruhu göğe yükselir.")
+    sambaKozTanimla("oldur_havai", "oldur", "&eHavai Fişek", 6000, "para", firework rocket, "&7Zafer havai fişeği patlar.")
+    sambaKozTanimla("oldur_patlama", "oldur", "&cPatlama", 7500, "para", tnt, "&7Rakibin olduğu yer patlar.")
+    sambaKozTanimla("oldur_yildirim", "oldur", "&b&lYıldırım Çarpması", 10000, "para", lightning rod, "&7Rakibinin üstüne yıldırım düşer.")
+    sambaKozTanimla("oldur_totem", "oldur", "&a&lÖlümsüzlük Totemi", 100, "coin", totem of undying, "&7Totem efekti ve sesi çalar.")
+
+# --- ÖLME EFEKTLERİ ---
+on load:
+    delete {-koz_kat::olum::*}
+    set {-koz_katad::olum} to "Ölme Efektleri"
+    sambaKozTanimla("olum_duman", "olum", "&7Duman Bulutu", 3000, "para", coal, "&7Öldüğün yerde duman bulutu kalır.")
+    sambaKozTanimla("olum_kan", "olum", "&4Kan Sıçraması", 3500, "para", redstone, "&7Öldüğün yere kan sıçrar.")
+    sambaKozTanimla("olum_ruh", "olum", "&3Ruhun Yükselişi", 4500, "para", bone, "&7Ruhun bedeninden ayrılır.")
+    sambaKozTanimla("olum_buyu", "olum", "&5Büyülü Dağılma", 5500, "para", lapis lazuli, "&7Büyülü ışıltılara dönüşürsün.")
+    sambaKozTanimla("olum_ender", "olum", "&8Ender Kaybolma", 80, "coin", ender chest, "&7Enderman gibi ışınlanıp kaybolursun.")
+
+# Kategori menüsündeki eşya yerleri (4 satırlık menü)
+on load:
+    set {-koz_slotlar::*} to 10, 11, 12, 13, 14, 15, 16, 19, 20, 21, 22, 23, 24, 25
+
+# ---------- Eşya oluşturucular ----------
+function sambaIkon(i: itemtype, n: text, l1: text, l2: text) :: itemtype:
+    set {_item} to {_i}
+    set name of {_item} to {_n}
+    if {_l1} is not "":
+        set {_x::1} to {_l1}
+    if {_l2} is not "":
+        set {_x::2} to {_l2}
+    if size of {_x::*} > 0:
+        set lore of {_item} to {_x::*}
+    return {_item}
+
+function sambaKozItem(p: player, id: text) :: itemtype:
+    set {_u} to "%uuid of {_p}%"
+    set {_tur} to {-koz::%{_id}%::tur}
+    set {_item} to {-koz::%{_id}%::ikon}
+    set name of {_item} to {-koz::%{_id}%::isim}
+    set {_l::1} to {-koz::%{_id}%::aciklama}
+    set {_l::2} to " "
+    if {koz::%{_u}%::sahip::%{_id}%} is true:
+        if {koz::%{_u}%::aktif::%{_tur}%} is {_id}:
+            set {_l::3} to "&a&l✔ AKTİF &7(Kapatmak için tıkla)"
+        else:
+            set {_l::3} to "&a✔ Sahipsin &8| &e► Kullanmak için tıkla"
+    else:
+        if {-koz::%{_id}%::birim} is "coin":
+            set {_l::3} to "&7Fiyat: &d%{-koz::%{_id}%::fiyat}% Samba Coin"
+        else:
+            set {_l::3} to "&7Fiyat: &6%{-koz::%{_id}%::fiyat}% ₺"
+        set {_l::4} to "&e► Satın almak için tıkla"
+    set lore of {_item} to {_l::*}
+    return {_item}
+
+# ---------- Menü açıcı ----------
+function sambaMenuAc(p: player, menu: text):
+    if {_menu} is "ana":
+        set {_baslik} to "&d&lKozmetik Mağazası"
+        set {_satir} to 3
+    else if {_menu} is "radyo":
+        set {_baslik} to "&b&lLobi Radyosu"
+        set {_satir} to 3
+    else:
+        set {_baslik} to "&d&lKozmetik &8» &5%{-koz_katad::%{_menu}%}%"
+        set {_satir} to 4
+    set {-koz_baslik::%{_menu}%} to {_baslik}
+    set {_gui} to chest inventory with {_satir} rows named {_baslik}
+    loop ({_satir} * 9) times:
+        set slot (loop-number - 1) of {_gui} to gray stained glass pane named " "
+
+    if {_menu} is "ana":
+        set slot 4 of {_gui} to sambaIkon(gold ingot, "&6&lBakiyen", "&7Para: &e%sambaPara({_p})% ₺", "&7Samba Coin: &d%sambaCoin({_p})%")
+        set slot 10 of {_gui} to sambaIkon(blaze powder, "&c&lAuralar", "&7Etrafında efektler çıksın.", "&e► Tıkla")
+        set slot 12 of {_gui} to sambaIkon(bow, "&e&lOk İzleri", "&7Okların iz bıraksın.", "&e► Tıkla")
+        set slot 14 of {_gui} to sambaIkon(iron sword, "&4&lÖldürme Efektleri", "&7Rakibini öldürünce efekt çıksın.", "&e► Tıkla")
+        set slot 16 of {_gui} to sambaIkon(skeleton skull, "&8&lÖlme Efektleri", "&7Öldüğün yerde efekt kalsın.", "&e► Tıkla")
+        set slot 22 of {_gui} to sambaIkon(barrier, "&c&lTüm Kozmetikleri Kapat", "&7Aktif olan hepsini kapatır.", "")
+    else if {_menu} is "radyo":
+        set slot 10 of {_gui} to sambaIkon(music disc cat, "&e♪ Cat", "&7Çalmak için tıkla.", "")
+        set slot 11 of {_gui} to sambaIkon(music disc stal, "&6♪ Stal", "&7Çalmak için tıkla.", "")
+        set slot 12 of {_gui} to sambaIkon(music disc mellohi, "&d♪ Mellohi", "&7Çalmak için tıkla.", "")
+        set slot 13 of {_gui} to sambaIkon(music disc blocks, "&a♪ Blocks", "&7Çalmak için tıkla.", "")
+        set slot 14 of {_gui} to sambaIkon(music disc chirp, "&c♪ Chirp", "&7Çalmak için tıkla.", "")
+        set slot 15 of {_gui} to sambaIkon(music disc far, "&b♪ Far", "&7Çalmak için tıkla.", "")
+        set slot 16 of {_gui} to sambaIkon(music disc strad, "&f♪ Strad", "&7Çalmak için tıkla.", "")
+        set slot 22 of {_gui} to sambaIkon(barrier, "&c■ Müziği Durdur", "", "")
+    else:
+        loop {-koz_kat::%{_menu}%::*}:
+            set {_s} to {-koz_slotlar::%loop-index%}
+            if {_s} is set:
+                set slot {_s} of {_gui} to sambaKozItem({_p}, loop-value)
+        set slot 30 of {_gui} to sambaIkon(barrier, "&cBu Kategoriyi Kapat", "&7Aktif efekti kapatır.", "")
+        set slot 31 of {_gui} to sambaIkon(arrow, "&e◄ Geri Dön", "&7Ana menüye döner.", "")
+        set slot 32 of {_gui} to sambaIkon(gold ingot, "&6&lBakiyen", "&7Para: &e%sambaPara({_p})% ₺", "&7Samba Coin: &d%sambaCoin({_p})%")
+    open {_gui} to {_p}
+    # Menü kapanış olayı değişkeni sildiği için, değişkeni açtıktan SONRA kaydediyoruz
+    set {-koz_menu::%uuid of {_p}%} to {_menu}
+
+# ---------- Satın alma / aktif etme ----------
+function sambaKozTikla(p: player, id: text):
+    set {_u} to "%uuid of {_p}%"
+    set {_tur} to {-koz::%{_id}%::tur}
+    set {_isim} to {-koz::%{_id}%::isim}
+    set {_fiyat} to {-koz::%{_id}%::fiyat}
+
+    if {koz::%{_u}%::sahip::%{_id}%} is true:
+        if {koz::%{_u}%::aktif::%{_tur}%} is {_id}:
+            delete {koz::%{_u}%::aktif::%{_tur}%}
+            send "{@prefix} &7%{_isim}% &ckapatıldı." to {_p}
+        else:
+            set {koz::%{_u}%::aktif::%{_tur}%} to {_id}
+            send "{@prefix} &7%{_isim}% &aaktif edildi!" to {_p}
+            play sound "entity.experience_orb.pickup" to {_p}
+        stop
+
+    if {-koz::%{_id}%::birim} is "coin":
+        if sambaCoinAl({_p}, {_fiyat}) is false:
+            send "{@prefix} &cYeterli Samba Coin'in yok! &7(Gerekli: &d%{_fiyat}%&7)" to {_p}
+            play sound "entity.villager.no" to {_p}
+            stop
+    else:
+        if sambaParaAl({_p}, {_fiyat}) is false:
+            send "{@prefix} &cYeterli paran yok! &7(Gerekli: &6%{_fiyat}% ₺&7)" to {_p}
+            play sound "entity.villager.no" to {_p}
+            stop
+
+    set {koz::%{_u}%::sahip::%{_id}%} to true
+    set {koz::%{_u}%::aktif::%{_tur}%} to {_id}
+    send "{@prefix} &a%{_isim}% &7satın alındı ve aktif edildi!" to {_p}
+    play sound "entity.player.levelup" to {_p}
+
+# ---------- Komutlar ----------
+command /kozmetik:
+    aliases: kozmetikler
+    executable by: players
+    trigger:
+        sambaMenuAc(player, "ana")
+
+command /kozmetikver <offline player> <text>:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    usage: /kozmetikver <oyuncu> <kozmetik_id>
+    trigger:
+        if {-koz::%arg-2%::isim} is not set:
+            send "&cBöyle bir kozmetik yok: &e%arg-2%" to sender
+            stop
+        set {koz::%uuid of arg-1%::sahip::%arg-2%} to true
+        send "&a%arg-1% adlı oyuncuya &e%arg-2% &akozmetiği verildi." to sender
+
+# ---------- Menü tıklamaları ----------
+on inventory click:
+    set {_u} to "%uuid of player%"
+    set {_menu} to {-koz_menu::%{_u}%}
+    if {_menu} is not set:
+        stop
+    cancel event
+    if name of event-inventory is not {-koz_baslik::%{_menu}%}:
+        stop
+    set {_s} to index of event-slot
+
+    if {_menu} is "ana":
+        if {_s} is 10:
+            set {_git} to "aura"
+        else if {_s} is 12:
+            set {_git} to "ok"
+        else if {_s} is 14:
+            set {_git} to "oldur"
+        else if {_s} is 16:
+            set {_git} to "olum"
+        else if {_s} is 22:
+            delete {koz::%{_u}%::aktif::*}
+            send "{@prefix} &cTüm kozmetikler kapatıldı." to player
+            wait 1 tick
+            sambaMenuAc(player, "ana")
+            stop
+        else:
+            stop
+        wait 1 tick
+        sambaMenuAc(player, {_git})
+        stop
+
+    if {_menu} is "radyo":
+        loop "music_disc.cat", "music_disc.stal", "music_disc.mellohi", "music_disc.blocks", "music_disc.chirp", "music_disc.far", "music_disc.strad":
+            stop sound loop-value for player
+        if {_s} is 10:
+            set {_ses} to "music_disc.cat"
+        else if {_s} is 11:
+            set {_ses} to "music_disc.stal"
+        else if {_s} is 12:
+            set {_ses} to "music_disc.mellohi"
+        else if {_s} is 13:
+            set {_ses} to "music_disc.blocks"
+        else if {_s} is 14:
+            set {_ses} to "music_disc.chirp"
+        else if {_s} is 15:
+            set {_ses} to "music_disc.far"
+        else if {_s} is 16:
+            set {_ses} to "music_disc.strad"
+        else if {_s} is 22:
+            send "{@prefix} &cMüzik durduruldu." to player
+            stop
+        else:
+            stop
+        play sound {_ses} to player
+        send "{@prefix} &aŞarkı çalıyor..." to player
+        stop
+
+    # Buraya geldiyse kozmetik kategorisi menüsündeyiz
+    if {_s} is 31:
+        wait 1 tick
+        sambaMenuAc(player, "ana")
+        stop
+    if {_s} is 30:
+        delete {koz::%{_u}%::aktif::%{_menu}%}
+        send "{@prefix} &cBu kategorideki efekt kapatıldı." to player
+        wait 1 tick
+        sambaMenuAc(player, {_menu})
+        stop
+    loop {-koz_slotlar::*}:
+        if loop-value is {_s}:
+            set {_id} to {-koz_kat::%{_menu}%::%loop-index%}
+            exit loop
+    if {_id} is set:
+        sambaKozTikla(player, {_id})
+        wait 1 tick
+        if {-koz_menu::%{_u}%} is {_menu}:
+            sambaMenuAc(player, {_menu})
+
+on inventory close:
+    delete {-koz_menu::%uuid of player%}
+
+# ---------- Radyo komutu ----------
+command /radyo:
+    executable by: players
+    trigger:
+        sambaMenuAc(player, "radyo")
+
+# =========================================================================
+# KOZMETİK EFEKTLERİ (PARTİKÜLLER)
+# =========================================================================
+function sambaGokkusagi(l: location, a: number):
+    loop 8 times:
+        set {_ac} to {_a} + (loop-number * 45)
+        set {_v} to vector(cos({_ac}) * 0.7, loop-number * 0.25, sin({_ac}) * 0.7)
+        if loop-number is 1:
+            draw 1 red dust particles at ({_l} ~ {_v})
+        else if loop-number is 2:
+            draw 1 orange dust particles at ({_l} ~ {_v})
+        else if loop-number is 3:
+            draw 1 yellow dust particles at ({_l} ~ {_v})
+        else if loop-number is 4:
+            draw 1 green dust particles at ({_l} ~ {_v})
+        else if loop-number is 5:
+            draw 1 cyan dust particles at ({_l} ~ {_v})
+        else if loop-number is 6:
+            draw 1 blue dust particles at ({_l} ~ {_v})
+        else if loop-number is 7:
+            draw 1 purple dust particles at ({_l} ~ {_v})
+        else:
+            draw 1 pink dust particles at ({_l} ~ {_v})
+
+function sambaAura(id: text, p: player, a: number):
+    set {_l} to location of {_p}
+    if {_id} is "aura_hale":
+        loop 4 times:
+            set {_ac} to {_a} + (loop-number * 90)
+            draw 1 white dust particles at ({_l} ~ vector(cos({_ac}) * 0.45, 2.25, sin({_ac}) * 0.45))
+        draw 1 end rod particles at ({_l} ~ vector(0, 2.25, 0))
+    else if {_id} is "aura_alev":
+        draw 4 flame particles with offset vector(0.3, 0.6, 0.3) at ({_l} ~ vector(0, 0.9, 0))
+    else if {_id} is "aura_kalp":
+        draw 2 heart particles with offset vector(0.4, 0.3, 0.4) at ({_l} ~ vector(0, 2.1, 0))
+    else if {_id} is "aura_buyu":
+        draw 6 enchant particles with offset vector(0.5, 0.6, 0.5) at ({_l} ~ vector(0, 1.2, 0))
+    else if {_id} is "aura_kar":
+        draw 5 snowflake particles with offset vector(0.5, 0.8, 0.5) at ({_l} ~ vector(0, 1.8, 0))
+    else if {_id} is "aura_ruh":
+        draw 3 soul particles with offset vector(0.4, 0.1, 0.4) at ({_l} ~ vector(0, 0.2, 0))
+    else if {_id} is "aura_ender":
+        draw 6 portal particles with offset vector(0.4, 0.8, 0.4) at ({_l} ~ vector(0, 1, 0))
+    else if {_id} is "aura_gokkus":
+        sambaGokkusagi({_l}, {_a})
+
+function sambaOkIzi(id: text, l: location):
+    if {_id} is "ok_duman":
+        draw 2 smoke particles at {_l}
+    else if {_id} is "ok_alev":
+        draw 3 flame particles with offset vector(0.05, 0.05, 0.05) at {_l}
+    else if {_id} is "ok_kalp":
+        draw 1 heart particles at {_l}
+    else if {_id} is "ok_buyu":
+        draw 4 enchant particles with offset vector(0.1, 0.1, 0.1) at {_l}
+    else if {_id} is "ok_ender":
+        draw 4 portal particles with offset vector(0.1, 0.1, 0.1) at {_l}
+    else if {_id} is "ok_yildiz":
+        draw 2 end rod particles at {_l}
+
+function sambaOldurEfekt(id: text, l: location):
+    if {_id} is "oldur_kalp":
+        draw 25 heart particles with offset vector(0.6, 0.8, 0.6) at ({_l} ~ vector(0, 1, 0))
+        sambaSes("entity.player.levelup", {_l})
+    else if {_id} is "oldur_ruh":
+        draw 25 soul particles with offset vector(0.4, 0.9, 0.4) at ({_l} ~ vector(0, 1, 0))
+        sambaSes("particle.soul_escape", {_l})
+    else if {_id} is "oldur_havai":
+        launch star firework colored yellow at {_l} timed 1
+    else if {_id} is "oldur_patlama":
+        draw 3 explosion particles with offset vector(0.5, 0.5, 0.5) at ({_l} ~ vector(0, 1, 0))
+        sambaSes("entity.generic.explode", {_l})
+    else if {_id} is "oldur_yildirim":
+        strike lightning effect at {_l}
+    else if {_id} is "oldur_totem":
+        draw 40 totem of undying particles with offset vector(0.4, 0.8, 0.4) at ({_l} ~ vector(0, 1, 0))
+        sambaSes("item.totem.use", {_l})
+
+function sambaOlumEfekt(id: text, l: location):
+    if {_id} is "olum_duman":
+        draw 40 smoke particles with offset vector(0.4, 0.7, 0.4) at ({_l} ~ vector(0, 1, 0))
+        draw 15 cloud particles with offset vector(0.4, 0.7, 0.4) at ({_l} ~ vector(0, 1, 0))
+    else if {_id} is "olum_kan":
+        draw 40 red dust particles with offset vector(0.4, 0.8, 0.4) at ({_l} ~ vector(0, 1, 0))
+    else if {_id} is "olum_ruh":
+        draw 30 soul particles with offset vector(0.3, 1, 0.3) at ({_l} ~ vector(0, 1, 0))
+        sambaSes("particle.soul_escape", {_l})
+    else if {_id} is "olum_buyu":
+        draw 40 enchant particles with offset vector(0.5, 0.8, 0.5) at ({_l} ~ vector(0, 1, 0))
+        draw 15 witch particles with offset vector(0.4, 0.7, 0.4) at ({_l} ~ vector(0, 1, 0))
+    else if {_id} is "olum_ender":
+        draw 50 portal particles with offset vector(0.5, 0.9, 0.5) at ({_l} ~ vector(0, 1, 0))
+        sambaSes("entity.enderman.teleport", {_l})
+
+# Aura zamanlayıcısı (her 5 tick = saniyede 4 kez)
+every 5 ticks:
+    add 18 to {-koz_aci}
+    if {-koz_aci} >= 360:
+        set {-koz_aci} to 0
+    loop all players:
+        set {_id} to {koz::%uuid of loop-player%::aktif::aura}
+        if {_id} is set:
+            if gamemode of loop-player is not spectator:
+                sambaAura({_id}, loop-player, {-koz_aci})
+
+# Ok izi: atılan oku kaydet
+on shoot:
+    if shooter is a player:
+        set {_id} to {koz::%uuid of shooter%::aktif::ok}
+        if {_id} is set:
+            set {-oklar::%uuid of projectile%} to projectile
+            set {-ok_tur::%uuid of projectile%} to {_id}
+
+# Ok izi: uçan okların ardından partikül bırak
+every 2 ticks:
+    if size of {-oklar::*} is 0:
+        stop
+    loop {-oklar::*}:
+        set {_ok} to loop-value
+        if {_ok} is dead:
+            add loop-index to {_sil::*}
+        else if vector length of velocity of {_ok} < 0.05:
+            add loop-index to {_sil::*}
+        else:
+            sambaOkIzi({-ok_tur::%loop-index%}, location of {_ok})
+    loop {_sil::*}:
+        delete {-oklar::%loop-value%}
+        delete {-ok_tur::%loop-value%}
+
+# Öldürme ve ölme efektleri + savaş etiketi temizliği
+on death of player:
+    set {_v} to victim
+    set {_l} to location of {_v}
+    delete {-combat::%uuid of {_v}%}
+    set {_id} to {koz::%uuid of {_v}%::aktif::olum}
+    if {_id} is set:
+        sambaOlumEfekt({_id}, {_l})
+    set {_k} to attacker
+    if {_k} is a player:
+        if {_k} is not {_v}:
+            set {_kid} to {koz::%uuid of {_k}%::aktif::oldur}
+            if {_kid} is set:
+                sambaOldurEfekt({_kid}, {_l})
+
+
+# =========================================================================
+# BÖLÜM 2: LOBİ SİSTEMLERİ
+# =========================================================================
+
+# ---------- Oyuncu gizleyici ----------
+command /gizleyici:
+    executable by: players
+    trigger:
+        give player lime dye named "&aOyuncuları Gizle"
+        send "{@prefix} &7Eşyayı eline alıp sağ tıklayarak oyuncuları gizleyebilirsin." to player
+
+on right click with lime dye:
+    if name of player's tool is "&aOyuncuları Gizle":
+        cancel event
+        if {-gizle_cd::%uuid of player%} is set:
+            stop
+        set {-gizle_cd::%uuid of player%} to true
+        hide all players from player
+        set {-gizli::%uuid of player%} to true
+        send "&cTüm oyuncular gizlendi, kasmalar azaltıldı." to player
+        set player's tool to gray dye named "&7Oyuncuları Göster"
+        wait 10 ticks
+        delete {-gizle_cd::%uuid of player%}
+
+on right click with gray dye:
+    if name of player's tool is "&7Oyuncuları Göster":
+        cancel event
+        if {-gizle_cd::%uuid of player%} is set:
+            stop
+        set {-gizle_cd::%uuid of player%} to true
+        reveal all players to player
+        delete {-gizli::%uuid of player%}
+        send "&aTüm oyuncular tekrar görünür oldu." to player
+        set player's tool to lime dye named "&aOyuncuları Gizle"
+        wait 10 ticks
+        delete {-gizle_cd::%uuid of player%}
+
+# ---------- Giriş / çıkış ----------
+on first join:
+    launch ball firework colored red at player's location timed 1
+    broadcast "&6&lYENİ OYUNCU &8» &e%player% &7sunucuya ilk defa katıldı! Hoş geldin!"
+
+on join:
+    # Gizleyiciyi açmış olanlardan, yeni gelen oyuncuyu da sakla
+    loop all players:
+        if {-gizli::%uuid of loop-player%} is true:
+            hide player from loop-player
+    send "{@prefix} &7Discord: &b{@discord}" to player
+    if {ozel_rank::%player%} contains "VIP":
+        broadcast "&e&lVIP GİRİŞİ &8» %{ozel_rank::%player%}% &f%player% &7sunucuya katıldı!"
+        launch star firework colored yellow at player's location timed 1
+
+on quit:
+    delete {-gizli::%uuid of player%}
+    delete {-koz_menu::%uuid of player%}
+    if {-pet::%uuid of player%} is set:
+        kill {-pet::%uuid of player%}
+        delete {-pet::%uuid of player%}
+    if {-combat::%uuid of player%} > 0:
+        delete {-combat::%uuid of player%}
+        kill player
+        broadcast "&c&lSAVAŞ KAÇAĞI &8» &e%player% &7savaştan kaçtığı için sistem tarafından öldürüldü!"
+    delete {-combat::%uuid of player%}
+
+command /discord:
+    trigger:
+        send "{@prefix} &7Discord sunucumuz: &b{@discord}" to sender
+
+# ---------- Animasyonlu başlık (scoreboard için) ----------
+# Scoreboard'da başlığa %{anim_title}% yazarak kullanabilirsin.
+# SAMBASMP yazısında beyaz bir harf soldan sağa kayar.
+every 5 ticks:
+    add 1 to {-samba_renk_index}
+    if {-samba_renk_index} > 11:
+        set {-samba_renk_index} to 1
+    set {_t} to "SAMBASMP"
+    loop 8 times:
+        set {_ch} to subtext of {_t} from characters loop-number to loop-number
+        if loop-number is {-samba_renk_index}:
+            set {_parca::%loop-number%} to "&f&l%{_ch}%"
+        else:
+            set {_parca::%loop-number%} to "&6&l%{_ch}%"
+    set {anim_title} to join {_parca::*} with ""
+
+# ---------- Hologramlar ----------
+# Kullanım: /hologramkur &6Merhaba | &eİkinci satır
+command /hologramkur <text>:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    usage: /hologramkur <satır1 | satır2 | ...>
+    executable by: players
+    trigger:
+        set {_satirlar::*} to split arg-1 at "|"
+        set {_n} to 0
+        loop {_satirlar::*}:
+            set {_isim} to colored loop-value
+            replace all """" with "'" in {_isim}
+            set {_dy} to {_n} * -0.28
+            execute console command "execute as %name of player% at @s run summon armor_stand ~ ~%{_dy}% ~ {Invisible:1b,NoGravity:1b,Marker:1b,CustomNameVisible:1b,CustomName:""%{_isim}%""}"
+            add 1 to {_n}
+        send "&aHologram oluşturuldu! &7(%{_n}% satır)" to player
+
+command /hologramsil:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    executable by: players
+    trigger:
+        set {_n} to 0
+        loop all entities in radius 3 around player:
+            if loop-entity is an armor stand:
+                if name of loop-entity is set:
+                    delete loop-entity
+                    add 1 to {_n}
+        send "&aSilinen hologram satırı: &e%{_n}%" to player
+
+# ---------- Lobi radyosu: /radyo komutu yukarıda (Kozmetik bölümünde) ----------
+
+# ---------- AFK havuzu (elmas bloğun üstündeki suya girince) ----------
+every 1 minute:
+    loop all players:
+        if block at loop-player is water:
+            if block below loop-player is diamond block:
+                sambaParaEkle(loop-player, 5)
+                send action bar "&b&lAFK HAVUZU &8| &7Hesabına &a+5 ₺ &7eklendi!" to loop-player
+
+# ---------- Kişiye özel hava ayarı ----------
+command /hava [<text>]:
+    executable by: players
+    trigger:
+        if arg-1 is "gece":
+            set player's time to 18:00
+            send "&8Hava sadece senin için gece yapıldı." to player
+        else if arg-1 is "gündüz" or "gunduz":
+            set player's time to 07:00
+            send "&eHava sadece senin için gündüz yapıldı." to player
+        else:
+            send "&cKullanım: &e/hava <gece/gündüz>" to player
+
+# ---------- Basit pet (kurt) sistemi ----------
+command /pet:
+    executable by: players
+    trigger:
+        set {_u} to "%uuid of player%"
+        if {-pet::%{_u}%} is set:
+            kill {-pet::%{_u}%}
+            delete {-pet::%{_u}%}
+            send "&cPeti gönderdin." to player
+        else:
+            spawn a baby wolf at player
+            set {-pet::%{_u}%} to last spawned wolf
+            tame last spawned wolf to player
+            set custom name of last spawned wolf to "&e%player%'in Peti"
+            send "&aPetin yanına çağrıldı!" to player
+
+
+# =========================================================================
+# BÖLÜM 3: SOHBET OYUNLARI
+# =========================================================================
+# 5 farklı oyun türü: hızlı yazma, matematik, kelime avı, sayı tahmini, bilgi
+# Her 12 dakikada bir rastgele biri başlar. 60-90 saniye içinde kimse
+# bilemezse süre dolar ve doğru cevap açıklanır.
+# Yetkililer: /sohbetoyunu [kod|matematik|kelime|tahmin|bilgi|iptal]
+
+function sambaOyunBaslat(tur: text):
+    set {_t} to {_tur}
+    if {_t} is "rastgele":
+        set {_t} to random element out of "kod", "matematik", "kelime", "tahmin", "bilgi"
+    set {_sure} to 60
+
+    if {_t} is "kod":
+        set {_baslik} to "HIZLI YAZMA"
+        set {_odul} to a random integer between 150 and 300
+        set {_harf} to "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+        loop 6 times:
+            set {_i} to a random integer between 1 and 32
+            set {_kod::%loop-number%} to subtext of {_harf} from characters {_i} to {_i}
+        set {_cevap} to join {_kod::*} with ""
+        set {_soru} to "Aşağıdaki kodu sohbete ilk yazan kazanır: &e&l%{_cevap}%"
+        set {_cevap2} to {_cevap}
+    else if {_t} is "matematik":
+        set {_baslik} to "MATEMATİK"
+        set {_odul} to a random integer between 150 and 300
+        set {_op} to a random integer between 1 and 3
+        if {_op} is 1:
+            set {_a} to a random integer between 12 and 99
+            set {_b} to a random integer between 12 and 99
+            set {_sonuc} to {_a} + {_b}
+            set {_soru} to "&e&l%{_a}% + %{_b}% &f= ?"
+        else if {_op} is 2:
+            set {_a} to a random integer between 40 and 150
+            set {_b} to a random integer between 11 and 39
+            set {_sonuc} to {_a} - {_b}
+            set {_soru} to "&e&l%{_a}% - %{_b}% &f= ?"
+        else:
+            set {_a} to a random integer between 3 and 15
+            set {_b} to a random integer between 3 and 12
+            set {_sonuc} to {_a} * {_b}
+            set {_soru} to "&e&l%{_a}% x %{_b}% &f= ?"
+        set {_cevap} to "%{_sonuc}%"
+        set {_cevap2} to {_cevap}
+    else if {_t} is "kelime":
+        set {_baslik} to "KELİME AVI"
+        set {_odul} to a random integer between 200 and 400
+        set {_kelime} to random element out of "elmas", "sunucu", "ejderha", "netherite", "obsidyen", "madenci", "kazma", "balta", "zindan", "kristal", "zombi", "iskelet"
+        set {_harfler::*} to split {_kelime} at ""
+        set {_karisik} to {_kelime}
+        loop 8 times:
+            set {_kar::*} to shuffled {_harfler::*}
+            set {_karisik} to join {_kar::*} with ""
+            if {_karisik} is not {_kelime}:
+                exit loop
+        set {_soru} to "Karışık harflerden kelimeyi bul: &e&l%{_karisik}%"
+        set {_cevap} to {_kelime}
+        set {_cevap2} to {_cevap}
+        set {_sure} to 75
+    else if {_t} is "tahmin":
+        set {_baslik} to "SAYI TAHMİNİ"
+        set {_odul} to a random integer between 300 and 500
+        set {_sayi} to a random integer between 1 and 100
+        set {_soru} to "1 ile 100 arasında bir sayı tuttum! Tahminini sohbete yaz, ipucu sana özel gelecek."
+        set {_cevap} to "%{_sayi}%"
+        set {_cevap2} to {_cevap}
+        set {_sure} to 90
+    else:
+        set {_t} to "bilgi"
+        set {_baslik} to "BİLGİ YARIŞMASI"
+        set {_odul} to a random integer between 250 and 450
+        set {_q} to a random integer between 1 and 8
+        set {_cevap2} to ""
+        if {_q} is 1:
+            set {_soru} to "Creeper öldürülünce ne düşürür? &7(tek kelime)"
+            set {_cevap} to "barut"
+        else if {_q} is 2:
+            set {_soru} to "Ender Ejderhası hangi boyutta yaşar? &7(tek kelime)"
+            set {_cevap} to "end"
+        else if {_q} is 3:
+            set {_soru} to "Elmas kılıç yapmak için kaç elmas gerekir? &7(sayı)"
+            set {_cevap} to "2"
+        else if {_q} is 4:
+            set {_soru} to "Wither'ı çağırmak için kaç kafatası gerekir? &7(sayı)"
+            set {_cevap} to "3"
+        else if {_q} is 5:
+            set {_soru} to "Nether portalı hangi bloktan yapılır? &7(tek kelime)"
+            set {_cevap} to "obsidyen"
+            set {_cevap2} to "obsidian"
+        else if {_q} is 6:
+            set {_soru} to "Bir sandık kaç slottan oluşur? &7(sayı)"
+            set {_cevap} to "27"
+        else if {_q} is 7:
+            set {_soru} to "Minecraft'ı yapan stüdyonun adı nedir? &7(tek kelime)"
+            set {_cevap} to "mojang"
+        else:
+            set {_soru} to "Bir elmas bloğu yapmak için kaç elmas gerekir? &7(sayı)"
+            set {_cevap} to "9"
+        if {_cevap2} is "":
+            set {_cevap2} to {_cevap}
+        set {_sure} to 75
+
+    set {-oyun::tur} to {_t}
+    set {-oyun::cevap} to {_cevap}
+    set {-oyun::cevap2} to {_cevap2}
+    set {-oyun::odul} to {_odul}
+    set {-oyun::baslangic} to now
+    set {-oyun::bitis} to ({_sure} seconds) after now
+    set {-oyun::aktif} to true
+
+    broadcast " "
+    broadcast "&8&m                                                "
+    broadcast "{@prefix} &e&l%{_baslik}%"
+    broadcast "&f%{_soru}%"
+    broadcast "&7Ödül: &a%{_odul}% ₺ &8» &7Süre: &c%{_sure}% saniye"
+    broadcast "&8&m                                                "
+    play sound "block.note_block.pling" to all players
+
+# Her 12 dakikada bir otomatik oyun
+every 12 minutes:
+    if size of all players < 1:
+        stop
+    if {-oyun::aktif} is true:
+        stop
+    sambaOyunBaslat("rastgele")
+
+# Süre doldu mu kontrolü
+every 5 seconds:
+    if {-oyun::aktif} is true:
+        if now is after {-oyun::bitis}:
+            set {_cevap} to {-oyun::cevap}
+            delete {-oyun::*}
+            broadcast "{@prefix} &cSüre doldu! &7Doğru cevap: &f&l%{_cevap}%"
+
+# Sohbet: oyun cevabı + [item] gösterme
+on chat:
+    # ---- Sohbet oyunu ----
+    if {-oyun::aktif} is true:
+        if {-oyun::tur} is "tahmin":
+            set {_tahmin} to message parsed as integer
+            if {_tahmin} is set:
+                cancel event
+                set {_hedef} to {-oyun::cevap} parsed as integer
+                if {_tahmin} is {_hedef}:
+                    set {_kazandi} to true
+                else if {_tahmin} < {_hedef}:
+                    send action bar "&e⬆ Daha BÜYÜK bir sayı dene! &7(%{_tahmin}%)" to player
+                else:
+                    send action bar "&e⬇ Daha KÜÇÜK bir sayı dene! &7(%{_tahmin}%)" to player
+        else:
+            if message is {-oyun::cevap}:
+                set {_kazandi} to true
+            else if message is {-oyun::cevap2}:
+                set {_kazandi} to true
+        if {_kazandi} is true:
+            cancel event
+            set {_odul} to {-oyun::odul}
+            set {_cevap} to {-oyun::cevap}
+            set {_sn} to difference between {-oyun::baslangic} and now
+            set {_oyuncu} to player
+            delete {-oyun::*}
+            add 1 to {oyun_skor::%uuid of {_oyuncu}%}
+            wait 1 tick
+            sambaParaEkle({_oyuncu}, {_odul})
+            broadcast "{@prefix} &a%{_oyuncu}% &7doğru cevabı buldu: &f&l%{_cevap}% &8(&e%{_sn}%&8) &a+%{_odul}% ₺"
+            play sound "entity.player.levelup" to {_oyuncu}
+            launch ball firework colored yellow at {_oyuncu}'s location timed 1
+            stop
+
+    # ---- [item] ile elindeki eşyayı göster ----
+    if message contains "[item]":
+        if player's tool is not air:
+            set {_isim} to name of player's tool
+            if {_isim} is not set:
+                set {_isim} to "%type of player's tool%"
+            replace all "[item]" with "&8[&e%{_isim}%&8]&r" in message
+
+command /sohbetoyunu [<text>]:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    usage: /sohbetoyunu [kod|matematik|kelime|tahmin|bilgi|iptal]
+    trigger:
+        if arg-1 is "iptal":
+            if {-oyun::aktif} is true:
+                delete {-oyun::*}
+                broadcast "{@prefix} &cSohbet oyunu bir yetkili tarafından iptal edildi."
+            stop
+        delete {-oyun::*}
+        if arg-1 is not set:
+            sambaOyunBaslat("rastgele")
+        else:
+            sambaOyunBaslat(arg-1)
+
+command /oyunskor:
+    executable by: players
+    trigger:
+        set {_s} to 0
+        if {oyun_skor::%uuid of player%} is set:
+            set {_s} to {oyun_skor::%uuid of player%}
+        send "{@prefix} &7Kazandığın sohbet oyunu sayısı: &e%{_s}%" to player
+
+
+# =========================================================================
+# BÖLÜM 4: SURVIVAL KALİTE (QoL) VE OYNANIŞ
+# =========================================================================
+
+# ---------- Sağ tık ile büyümüş ekinleri hasat etme ----------
+on right click on fully grown wheat plant:
+    cancel event
+    if {-hasat::%uuid of player%} is set:
+        stop
+    set {-hasat::%uuid of player%} to true
+    set event-block to freshly planted wheat plant
+    drop 1 wheat at event-block
+    drop (random integer between 1 and 2) of wheat seeds at event-block
+    play sound "block.crop.break" to player
+    wait 3 ticks
+    delete {-hasat::%uuid of player%}
+
+on right click on fully grown carrot plant:
+    cancel event
+    if {-hasat::%uuid of player%} is set:
+        stop
+    set {-hasat::%uuid of player%} to true
+    set event-block to freshly planted carrot plant
+    drop (random integer between 1 and 3) of carrot at event-block
+    play sound "block.crop.break" to player
+    wait 3 ticks
+    delete {-hasat::%uuid of player%}
+
+on right click on fully grown potato plant:
+    cancel event
+    if {-hasat::%uuid of player%} is set:
+        stop
+    set {-hasat::%uuid of player%} to true
+    set event-block to freshly planted potato plant
+    drop (random integer between 1 and 3) of potato at event-block
+    play sound "block.crop.break" to player
+    wait 3 ticks
+    delete {-hasat::%uuid of player%}
+
+# ---------- %50 uyku sistemi ----------
+on bed enter:
+    wait 2 ticks
+    set {_w} to player's world
+    set {_wn} to name of {_w}
+    if {-uyku_kilit::%{_wn}%} is set:
+        stop
+    set {_toplam} to 0
+    set {_uyuyan} to 0
+    loop all players in {_w}:
+        if gamemode of loop-player is not spectator:
+            add 1 to {_toplam}
+            if loop-player is sleeping:
+                add 1 to {_uyuyan}
+    set {_gerekli} to ceil({_toplam} / 2)
+    if {_uyuyan} >= {_gerekli}:
+        set {-uyku_kilit::%{_wn}%} to true
+        set time of {_w} to 6:00
+        set weather of {_w} to clear
+        send "&e&lUYKU &8» &7Yeterli kişi uyudu, sabah oldu! &8(&aGündüz&8)" to all players in {_w}
+        wait 5 seconds
+        delete {-uyku_kilit::%{_wn}%}
+    else:
+        send action bar "&e&lUYKU &8» &7%{_uyuyan}%&8/&7%{_gerekli}% kişi uyuyor" to all players in {_w}
+
+# ---------- Meşale/fener eldeyken gece görüşü ----------
+# Süre 15 saniye: 10 saniyenin altında ekran titrediği için sürekli yeniliyoruz.
+every 1 second:
+    loop all players:
+        if loop-player's tool is torch or lantern or soul torch or soul lantern:
+            apply night vision without particles to loop-player for 15 seconds
+        else if loop-player's offhand tool is torch or lantern or soul torch or soul lantern:
+            apply night vision without particles to loop-player for 15 seconds
+
+# ---------- Çöp menüsü ----------
+command /cop:
+    aliases: trash
+    executable by: players
+    trigger:
+        open chest inventory with 3 rows named "&8&lÇöp Kutusu (Silinir!)" to player
+
+# ---------- Sırtta çanta (Ender sandığı) ----------
+command /canta:
+    executable by: players
+    trigger:
+        open ender chest of player to player
+        send "&aSırt çantan (Ender Sandığı) açıldı!" to player
+
+# ---------- Görünmez eşya çerçevesi (makasla Shift + sağ tık) ----------
+on right click on item frame:
+    if player is sneaking:
+        if player's tool is shears:
+            cancel event
+            execute console command "data merge entity %uuid of event-entity% {Invisible:1b}"
+            send "&aÇerçeve görünmez yapıldı!" to player
+
+
+# =========================================================================
+# BÖLÜM 5: SURVIVAL EKONOMİ VE TİCARET
+# =========================================================================
+
+# ---------- Klan bankası ----------
+# /klanbanka yatir <miktar> | /klanbanka cek <miktar> (sadece lider) | /klanbanka bilgi
+command /klanbanka [<text>] [<integer>]:
+    executable by: players
+    trigger:
+        if {klan::%player%} is not set:
+            send "&cBir klana üye değilsin! Önce klan kurmalısın." to player
+            stop
+        set {_klan} to {klan::%player%}
+        if arg-1 is "yatir":
+            if arg-2 is not set:
+                send "&cKullanım: &e/klanbanka yatir <miktar>" to player
+                stop
+            if arg-2 <= 0:
+                send "&cMiktar 0'dan büyük olmalı." to player
+                stop
+            if sambaParaAl(player, arg-2) is false:
+                send "&cYeterli paran yok." to player
+                stop
+            add arg-2 to {klan_para::%{_klan}%}
+            send "&aKlan bankasına &6%arg-2% ₺ &ayatırdın." to player
+        else if arg-1 is "cek":
+            if {klan_rutbe::%player%} is not "lider":
+                send "&cSadece klan lideri bankadan para çekebilir." to player
+                stop
+            if arg-2 is not set:
+                send "&cKullanım: &e/klanbanka cek <miktar>" to player
+                stop
+            if arg-2 <= 0:
+                send "&cMiktar 0'dan büyük olmalı." to player
+                stop
+            if {klan_para::%{_klan}%} < arg-2:
+                send "&cKlan bankasında yeterli para yok." to player
+                stop
+            remove arg-2 from {klan_para::%{_klan}%}
+            sambaParaEkle(player, arg-2)
+            send "&aKlan bankasından &6%arg-2% ₺ &açektin." to player
+        else if arg-1 is "bilgi":
+            set {_bakiye} to 0
+            if {klan_para::%{_klan}%} is set:
+                set {_bakiye} to {klan_para::%{_klan}%}
+            send "&e&l%{_klan}% KLAN BANKASI: &6%{_bakiye}% ₺" to player
+        else:
+            send "&cKullanım: &e/klanbanka <yatir|cek|bilgi> [miktar]" to player
+
+# ---------- Samba Coin (sadece etkinliklerden kazanılır) ----------
+# /sambacoin -> kendi bakiyen | /sambacoin ver <oyuncu> <miktar> | /sambacoin sil <oyuncu>
+command /sambacoin [<text>] [<offline player>] [<integer>]:
+    trigger:
+        if arg-1 is not set:
+            send "&aSenin Samba Coin miktarın: &e%sambaCoin(sender)%" to sender
+            stop
+        if sender doesn't have permission "{@yetki}":
+            send "&cBu komutu kullanma yetkin yok!" to sender
+            stop
+        if arg-2 is not set:
+            send "&cKullanım: &e/sambacoin <ver|sil> <oyuncu> [miktar]" to sender
+            stop
+        if arg-1 is "ver":
+            if arg-3 is not set:
+                send "&cKullanım: &e/sambacoin ver <oyuncu> <miktar>" to sender
+                stop
+            add arg-3 to {sambacoin::%arg-2%}
+            send "&aVerildi: &e%arg-3% Samba Coin &7-> &f%arg-2%" to sender
+            if arg-2 is online:
+                send "&d[Etkinlik] &7Sana &e%arg-3% Samba Coin &7verildi!" to arg-2
+        else if arg-1 is "sil":
+            set {sambacoin::%arg-2%} to 0
+            send "&c%arg-2% adlı oyuncunun Samba Coin'i sıfırlandı." to sender
+        else:
+            send "&cKullanım: &e/sambacoin <ver|sil> <oyuncu> [miktar]" to sender
+
+# ---------- Paralı ışınlanma (/tpa) ----------
+on command "tpa":
+    if player has permission "{@yetki}":
+        stop
+    set {_hedef} to arguments parsed as player
+    if {_hedef} is not set:
+        stop
+    if {_hedef} is player:
+        stop
+    if sambaParaAl(player, 10) is true:
+        send "&aIşınlanma ücreti &c-10₺ &akesildi." to player
+    else:
+        cancel event
+        send "&cIşınlanmak için en az 10₺ bakiyen olmalı!" to player
+
+# ---------- Haftanın zengini ----------
+command /zenginisec:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    trigger:
+        set {_zengin} to "Hiç Kimse"
+        set {_max} to 0
+        loop {para::*}:
+            if loop-value > {_max}:
+                set {_max} to loop-value
+                set {_zengin} to loop-index
+        broadcast "&8&m----------------------------------------"
+        broadcast "&6&lHAFTANIN ZENGİNİ AÇIKLANDI!"
+        broadcast "&eOyuncu: &f%{_zengin}%"
+        broadcast "&aBakiye: &6%{_max}% ₺"
+        broadcast "&8&m----------------------------------------"
+
+# ---------- En zengin 5 oyuncu ----------
+command /zenginler:
+    trigger:
+        set {_k::*} to {para::*}
+        send "&8&m------ &6&lEN ZENGİN 5 OYUNCU &8&m------" to sender
+        loop 5 times:
+            set {_max} to 0
+            set {_kim} to ""
+            loop {_k::*}:
+                if loop-value > {_max}:
+                    set {_max} to loop-value
+                    set {_kim} to loop-index
+            if {_kim} is "":
+                exit loop
+            send "&e%loop-number%. &f%{_kim}% &8» &6%{_max}% ₺" to sender
+            delete {_k::%{_kim}%}
+
+
+# =========================================================================
+# BÖLÜM 6: SAVAŞ, MACERA VE ETKİNLİK SİSTEMLERİ
+# =========================================================================
+
+# ---------- Tüm hasar olayları tek yerde (sıra karışmasın diye) ----------
+on damage:
+    # 1) Klan dost ateşi koruması
+    if attacker is a player:
+        if victim is a player:
+            if attacker is not victim:
+                if {klan::%attacker%} is set:
+                    if {klan::%attacker%} is {klan::%victim%}:
+                        cancel event
+                        send "&cKlan arkadaşına vuramazsın!" to attacker
+                        stop
+    # 2) Savaş etiketi (oyundan çıkan ölür)
+    if attacker is a player:
+        if victim is a player:
+            if attacker is not victim:
+                if {-combat::%uuid of attacker%} is not set:
+                    send action bar "&cSavaştasın! Oyundan çıkarsan öldürülürsün." to attacker
+                if {-combat::%uuid of victim%} is not set:
+                    send action bar "&cSavaştasın! Oyundan çıkarsan öldürülürsün." to victim
+                set {-combat::%uuid of attacker%} to 15
+                set {-combat::%uuid of victim%} to 15
+    # 3) Hasar göstergesi
+    if attacker is a player:
+        if victim is a player or monster or animal:
+            set {_son} to health of victim - damage
+            if {_son} < 0:
+                set {_son} to 0
+            set {_son} to round({_son} * 10) / 10
+            send action bar "&c⚔ &7Düşman Canı: &c%{_son}%&4❤" to attacker
+    # 4) Kan efekti
+    if victim is a player:
+        set {_vl} to location of victim
+        draw 10 red dust particles with offset vector(0.3, 0.5, 0.3) at ({_vl} ~ vector(0, 1, 0))
+
+# Savaş süresi geri sayımı
+every 1 second:
+    loop all players:
+        set {_u} to "%uuid of loop-player%"
+        if {-combat::%{_u}%} > 0:
+            remove 1 from {-combat::%{_u}%}
+            if {-combat::%{_u}%} <= 0:
+                delete {-combat::%{_u}%}
+                send action bar "&aSavaştan çıktın, güvenle ayrılabilirsin." to loop-player
+
+# ---------- Özel boss: Goblin Kral ----------
+command /goblinkral:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    executable by: players
+    trigger:
+        spawn a zombie at player
+        set {_boss} to last spawned zombie
+        set {-goblin} to {_boss}
+        set name of {_boss} to "&c&lGoblin Kral &8[&c500 HP&8]"
+        set max health of {_boss} to 250
+        heal {_boss}
+        set tool of {_boss} to iron sword of sharpness 5
+        set helmet of {_boss} to golden helmet
+        broadcast "&4&lBOSS ETKİNLİĞİ &8» &cGoblin Kral &eormanda belirdi! Onu kesen efsane ödüller kazanacak!"
+
+on death of zombie:
+    if victim is {-goblin}:
+        set {_k} to attacker
+        set {_l} to location of victim
+        delete {-goblin}
+        launch star firework colored red at {_l} timed 1
+        if {_k} is a player:
+            sambaParaEkle({_k}, 2500)
+            add 10 to {sambacoin::%{_k}%}
+            broadcast "&4&lBOSS ETKİNLİĞİ &8» &e%{_k}% &cGoblin Kral'ı yendi! &a+2500 ₺ &d+10 Samba Coin"
+        else:
+            broadcast "&4&lBOSS ETKİNLİĞİ &8» &cGoblin Kral öldü!"
+
+# ---------- Günlük görev sistemi (her gün sıfırlanır) ----------
+function sambaGorevHedef(tur: text) :: number:
+    if {_tur} is "zombi":
+        return 50
+    if {_tur} is "iskelet":
+        return 30
+    if {_tur} is "creeper":
+        return 20
+    return 0
+
+function sambaGorevOdul(tur: text) :: number:
+    if {_tur} is "zombi":
+        return 500
+    if {_tur} is "iskelet":
+        return 400
+    if {_tur} is "creeper":
+        return 600
+    return 0
+
+function sambaGorevSifirla(p: player):
+    set {_u} to "%uuid of {_p}%"
+    set {_bugun} to now formatted as "yyyy-MM-dd"
+    if {gorev::%{_u}%::tarih} is not {_bugun}:
+        delete {gorev::%{_u}%::*}
+        set {gorev::%{_u}%::tarih} to {_bugun}
+
+function sambaGorevIlerlet(p: player, tur: text):
+    sambaGorevSifirla({_p})
+    set {_u} to "%uuid of {_p}%"
+    if {gorev::%{_u}%::%{_tur}%::bitti} is true:
+        stop
+    add 1 to {gorev::%{_u}%::%{_tur}%::sayi}
+    set {_hedef} to sambaGorevHedef({_tur})
+    set {_say} to {gorev::%{_u}%::%{_tur}%::sayi}
+    if {_say} >= {_hedef}:
+        set {gorev::%{_u}%::%{_tur}%::bitti} to true
+        set {_odul} to sambaGorevOdul({_tur})
+        sambaParaEkle({_p}, {_odul})
+        send "&a&lGÖREV TAMAMLANDI! &7Hesabına &6+%{_odul}%₺ &7eklendi." to {_p}
+        play sound "entity.player.levelup" to {_p}
+    else if mod({_say}, 10) is 0:
+        send action bar "&e&lGÖREV &8» &7%{_tur}%: &a%{_say}%&8/&a%{_hedef}%" to {_p}
+
+command /gorev:
+    executable by: players
+    trigger:
+        sambaGorevSifirla(player)
+        set {_u} to "%uuid of player%"
+        send "&8&m---------- &6&lGÜNLÜK GÖREVLER &8&m----------" to player
+        loop "zombi", "iskelet", "creeper":
+            set {_h} to sambaGorevHedef(loop-value)
+            set {_o} to sambaGorevOdul(loop-value)
+            set {_s} to 0
+            if {gorev::%{_u}%::%loop-value%::sayi} is set:
+                set {_s} to {gorev::%{_u}%::%loop-value%::sayi}
+            if {gorev::%{_u}%::%loop-value%::bitti} is true:
+                send "&a✔ &7%{_h}% %loop-value% öldür &8| &aTamamlandı" to player
+            else:
+                send "&e► &7%{_h}% %loop-value% öldür &8| &c%{_s}%&8/&c%{_h}% &8| &6Ödül: %{_o}% ₺" to player
+
+on death of zombie:
+    if attacker is a player:
+        sambaGorevIlerlet(attacker, "zombi")
+
+on death of skeleton:
+    if attacker is a player:
+        sambaGorevIlerlet(attacker, "iskelet")
+
+on death of creeper:
+    if attacker is a player:
+        sambaGorevIlerlet(attacker, "creeper")
+
+# ---------- Klan sohbeti ----------
+command /c [<text>]:
+    executable by: players
+    trigger:
+        if {klan::%player%} is not set:
+            send "&cBir klana üye değilsin." to player
+            stop
+        if arg-1 is not set:
+            send "&cKullanım: &e/c <mesaj>" to player
+            stop
+        set {_klan} to {klan::%player%}
+        loop all players:
+            if {klan::%loop-player%} is {_klan}:
+                send "&b[KLAN SOHBETİ] &f%player% &8» &3%arg-1%" to loop-player
+
+# ---------- Etkinlik duyurusu ----------
+# Kullanım: /etkinlikduyuru Başlık | Alt yazı
+command /etkinlikduyuru <text>:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    usage: /etkinlikduyuru <başlık | alt yazı>
+    trigger:
+        set {_parca::*} to split arg-1 at "|"
+        set {_b} to {_parca::1}
+        set {_a} to {_parca::2}
+        if {_a} is not set:
+            set {_a} to ""
+        send title "&c&l%colored {_b}%" with subtitle "&e%colored {_a}%" to all players for 5 seconds
+        play sound "entity.ender_dragon.growl" to all players
+
+# ---------- Sohbet temizleme ----------
+command /clearchat:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    trigger:
+        loop 100 times:
+            broadcast " "
+        broadcast "&a&lSOHBET TEMİZLENDİ &8» &7Sohbet bir yetkili tarafından temizlendi."
+
+# ---------- Klan rütbeleri (yetkili belirler: lider, yardimci, uye ...) ----------
+command /klanrutbe <offline player> <text>:
+    permission: {@yetki}
+    permission message: &cBu komutu kullanma yetkin yok!
+    usage: /klanrutbe <oyuncu> <rütbe>
+    trigger:
+        set {klan_rutbe::%arg-1%} to arg-2
+        send "&a%arg-1% adlı oyuncunun klan rütbesi &e%arg-2% &aolarak ayarlandı." to sender
+
+# ---------- Otomatik duyurular ----------
+every 10 minutes:
+    set {_r} to a random integer between 1 and 4
+    if {_r} is 1:
+        broadcast "&9&lBİLGİ &8» &7Discord sunucumuza katılarak etkinliklerden haberdar olabilirsiniz: &e{@discord}"
+    else if {_r} is 2:
+        broadcast "&c&lUYARI &8» &7Hile, makro ve 3. parti yazılımlar kullanmak kalıcı uzaklaştırma sebebidir."
+    else if {_r} is 3:
+        broadcast "&a&lMARKET &8» &7/shop yazarak markete ulaşabilir veya /sell ile eşyalarını satabilirsin!"
+    else:
+        broadcast "&d&lKOZMETİK &8» &7/kozmetik yazarak aura, ok izi, öldürme ve ölme efektleri satın alabilirsin!"

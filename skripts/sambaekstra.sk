@@ -1,0 +1,329 @@
+# ==========================================
+# 1. BOUNTY (BAŞINA ÖDÜL KOYMA) SİSTEMİ
+# ==========================================
+command /bounty [<text>] [<player>] [<integer>]:
+    trigger:
+        if arg-1 is not set:
+            send "&cKullanım: &e/bounty koy <oyuncu> <miktar> &cveya &e/bounty iptal <oyuncu>" to player
+            stop
+            
+        if arg-1 is "koy":
+            if arg-2 is player:
+                send "&cKendi başına ödül koyamazsın!" to player
+                stop
+            if arg-3 <= 0:
+                send "&cGeçerli bir miktar girmelisin!" to player
+                stop
+            if {bounty::%arg-2%} is set:
+                send "&cBu oyuncunun başında zaten &6%{bounty::%arg-2%}% ₺ &cödül var!" to player
+                stop
+            if {para::%player%} < arg-3:
+                send "&cBu ödülü koymak için yeterli paran yok!" to player
+                stop
+                
+            # Parayı anında kesiyoruz (Güvenlik)
+            remove arg-3 from {para::%player%}
+            set {bounty::%arg-2%} to arg-3
+            set {bounty_koyan::%arg-2%} to player
+            
+            broadcast "&8&m----------------------------------------"
+            broadcast "&4&lBOUNTY! &cBir Suikast Sözleşmesi İmzalandı!"
+            broadcast "&e%player%&7, &c%arg-2% &7adlı oyuncunun başına &6%arg-3% ₺ &7ödül koydu!"
+            broadcast "&7Onu ilk öldüren parayı kapar!"
+            broadcast "&8&m----------------------------------------"
+            
+        else if arg-1 is "iptal":
+            if arg-2 is not set:
+                send "&cKimin ödülünü iptal edeceksin? &e/bounty iptal <oyuncu>" to player
+                stop
+            if {bounty_koyan::%arg-2%} is player:
+                # Hedef henüz ölmediği için parasını iade ediyoruz
+                add {bounty::%arg-2%} to {para::%player%}
+                send "&aBounty sözleşmesini iptal ettin. &6%{bounty::%arg-2%}% ₺ &aiade edildi." to player
+                delete {bounty::%arg-2%}
+                delete {bounty_koyan::%arg-2%}
+            else:
+                send "&cBu ödülü sen koymamışsın veya böyle bir ödül yok!" to player
+
+# Biri öldüğünde bounty kontrolü
+on death of player:
+    if attacker is a player:
+        if {bounty::%victim%} is set:
+            set {_odul} to {bounty::%victim%}
+            set {_koyan} to {bounty_koyan::%victim%}
+            
+            # Kendi yan hesabını kesip para kasmasın diye IP/Güvenlik kontrolü yapılabilir, şimdilik direkt veriyoruz
+            add {_odul} to {para::%attacker%}
+            
+            broadcast "&8&m----------------------------------------"
+            broadcast "&4&lBOUNTY AVLANDI!"
+            broadcast "&a%attacker%&7, başına ödül konan &c%victim% &7adlı oyuncuyu öldürdü!"
+            broadcast "&aVe &6%{_odul}% ₺ &aödülün sahibi oldu!"
+            broadcast "&8&m----------------------------------------"
+            
+            delete {bounty::%victim%}
+            delete {bounty_koyan::%victim%}
+
+# ==========================================
+# 2. KLAN SİSTEMİ (TAKIMLAŞMA VE DOST ATEŞİ)
+# ==========================================
+command /klan [<text>] [<text>]:
+    trigger:
+        if arg-1 is not set:
+            send "&6Klan Komutları: &e/klan kur <isim>, /klan davet <oyuncu>, /klan katil <isim>, /klan ayril, /kc <mesaj>" to player
+            stop
+            
+        if arg-1 is "kur":
+            if {klan::%player%} is set:
+                send "&cZaten bir klandasın!" to player
+                stop
+            if arg-2 is not set:
+                send "&cBir klan ismi girmelisin!" to player
+                stop
+            if length of arg-2 > 10:
+                send "&cKlan ismi en fazla 10 harf olabilir!" to player
+                stop
+            if {klan_lideri::%arg-2%} is set:
+                send "&cBu isimde bir klan zaten var!" to player
+                stop
+                
+            set {klan::%player%} to arg-2
+            set {klan_lideri::%arg-2%} to player
+            add player to {klan_uyeler::%arg-2%::*}
+            broadcast "&b&lKLAN &8» &e%player% &7tarafından &a%arg-2% &7klanı kuruldu!"
+            
+        else if arg-1 is "davet":
+            if {klan::%player%} is not set:
+                send "&cBir klanda değilsin!" to player
+                stop
+            if {klan_lideri::%{klan::%player%}%} is not player:
+                send "&cSadece klan lideri davet atabilir!" to player
+                stop
+            set {_hedef} to arg-2 parsed as player
+            if {_hedef} is online:
+                set {klan_davet::%{_hedef}%} to {klan::%player%}
+                send "&a%{_hedef}% &7adlı oyuncuya davet gönderildi." to player
+                send "&b&lKLAN &8» &e%{klan::%player%}% &7klanından davet aldın! Katılmak için: &a/klan katil %{klan::%player%}%" to {_hedef}
+                
+        else if arg-1 is "katil":
+            if {klan::%player%} is set:
+                send "&cZaten bir klandasın!" to player
+                stop
+            if {klan_davet::%player%} is arg-2:
+                set {klan::%player%} to arg-2
+                add player to {klan_uyeler::%arg-2%::*}
+                delete {klan_davet::%player%}
+                send "&aBaşarıyla &e%arg-2% &aklanına katıldın!" to player
+                loop {klan_uyeler::%arg-2%::*}:
+                    send "&b&lKLAN &8» &e%player% &7klana katıldı!" to loop-value
+            else:
+                send "&cBu klandan bir davet almadın!" to player
+                
+        else if arg-1 is "ayril":
+            if {klan::%player%} is not set:
+                send "&cBir klanda değilsin!" to player
+                stop
+            set {_eski_klan} to {klan::%player%}
+            if {klan_lideri::%{_eski_klan}%} is player:
+                send "&cSen lidersin! Klanı dağıtmak için &e/klan dagit &cyaz." to player
+                stop
+            remove player from {klan_uyeler::%{_eski_klan}%::*}
+            delete {klan::%player%}
+            send "&cKlandan ayrıldın!" to player
+            loop {klan_uyeler::%{_eski_klan}%::*}:
+                send "&b&lKLAN &8» &e%player% &7klandan ayrıldı." to loop-value
+
+command /kc [<text>]:
+    trigger:
+        if {klan::%player%} is not set:
+            send "&cKlan sohbetini kullanmak için bir klanda olmalısın!" to player
+            stop
+        if arg-1 is not set:
+            send "&cKullanım: &e/kc <mesaj>" to player
+            stop
+        loop {klan_uyeler::%{klan::%player%}%::*}:
+            send "&b[KLAN] &e%player%: &f%arg-1%" to loop-value
+
+# Klan üyelerinin birbirine vurmasını engelleme
+on damage of player:
+    if attacker is a player:
+        if {klan::%attacker%} is set:
+            if {klan::%attacker%} is {klan::%victim%}:
+                cancel event
+                send "&cKlan arkadaşına vuramazsın!" to attacker
+
+# ==========================================
+# 3. GÜVENLİ TAKAS (TRADE) SİSTEMİ
+# ==========================================
+command /takas [<player>]:
+    trigger:
+        if arg-1 is not set:
+            send "&cKullanım: &e/takas <oyuncu>" to player
+            stop
+        if arg-1 is player:
+            send "&cKendinle takas yapamazsın!" to player
+            stop
+            
+        set {takas_istek::%arg-1%} to player
+        send "&a%arg-1% &7adlı oyuncuya takas isteği gönderildi." to player
+        send "&d&lTAKAS &8» &e%player% &7seninle takas yapmak istiyor! &a/takas kabul" to arg-1
+
+command /takaskabul:
+    aliases: /takas kabul
+    trigger:
+        if {takas_istek::%player%} is not set:
+            send "&cBekleyen bir takas isteğin yok!" to player
+            stop
+            
+        set {_partner} to {takas_istek::%player%}
+        delete {takas_istek::%player%}
+        
+        if {_partner} is offline:
+            send "&cOyuncu çevrimdışı olmuş." to player
+            stop
+            
+        set {takas_aktif::%player%} to {_partner}
+        set {takas_aktif::%{_partner}%} to player
+        
+        set {takas_onay::%player%} to false
+        set {takas_onay::%{_partner}%} to false
+        set {takas_basarili::%player%} to false
+        set {takas_basarili::%{_partner}%} to false
+        
+        # 3 Satırlık Ortak Menü
+        set {_gui} to chest inventory with 3 rows named "&8&lGüvenli Takas"
+        
+        # Orta Çizgiyi (Ayracı) Çekiyoruz
+        set slot 4 of {_gui} to black stained glass pane named "&8|"
+        set slot 13 of {_gui} to black stained glass pane named "&8|"
+        set slot 22 of {_gui} to black stained glass pane named "&8|"
+        
+        # Onay Butonları
+        set slot 18 of {_gui} to red stained glass pane named "&cOnaylamak İçin Tıkla"
+        set slot 26 of {_gui} to red stained glass pane named "&cOnaylamak İçin Tıkla"
+        
+        open {_gui} to player
+        open {_gui} to {_partner}
+
+# Eşya kopyalanmasını (dupe) engellemek için shift-tıklama iptali
+on inventory click:
+    if name of event-inventory is "&8&lGüvenli Takas":
+        if "%click type%" contains "shift":
+            cancel event
+            send "&cKopyalama (Dupe) koruması! Eşyaları fareyle sürükleyerek koymalısın." to player
+            stop
+            
+        set {_partner} to {takas_aktif::%player%}
+        
+        # Orta çizgiye tıklamayı engelle
+        if index of event-slot is 4 or 13 or 22:
+            cancel event
+            
+        # P1'in (İsteği başlatan) slotları 0-3, 9-12, P2'nin slotları 5-8, 14-17
+        # Eğer başkasının alanına dokunmaya çalışırsa engelle:
+        # P1 Onay Butonu
+        if index of event-slot is 18:
+            cancel event
+            # Sadece soldaki onay butonuna soldaki adam (Partneri player olan) basabilir
+            if {takas_istek::%player%} is not set: # (Bu mantığı basitleştirelim, güvenli onay sistemi aşağıda)
+                set {takas_onay::%player%} to true
+                set event-slot to green stained glass pane named "&aOnaylandı"
+                send "&aTakası onayladın! Bekleniyor..." to player
+                send "&eKarşı taraf takası onayladı!" to {_partner}
+                
+        # P2 Onay Butonu
+        if index of event-slot is 26:
+            cancel event
+            set {takas_onay::%player%} to true
+            set event-slot to green stained glass pane named "&aOnaylandı"
+            send "&aTakası onayladın! Bekleniyor..." to player
+            send "&eKarşı taraf takası onayladı!" to {_partner}
+            
+        # İki taraf da onayladıysa takası gerçekleştir
+        wait 5 ticks
+        if {takas_onay::%player%} is true:
+            if {takas_onay::%{_partner}%} is true:
+                set {takas_basarili::%player%} to true
+                set {takas_basarili::%{_partner}%} to true
+                
+                # Eşyaları Değiştirme (Sol tarafın eşyalarını sağdaki adama ver)
+                loop 0, 1, 2, 3, 9, 10, 11, 12:
+                    set {_item} to slot loop-value of event-inventory
+                    if {_item} is not air:
+                        give {_item} to {_partner}
+                        
+                # Sağ tarafın eşyalarını soldaki adama ver
+                loop 5, 6, 7, 8, 14, 15, 16, 17:
+                    set {_item} to slot loop-value of event-inventory
+                    if {_item} is not air:
+                        give {_item} to player
+                        
+                close player's inventory
+                close {_partner}'s inventory
+                send "&a&lTAKAS BAŞARILI!" to player
+                send "&a&lTAKAS BAŞARILI!" to {_partner}
+
+# Menü kapatıldığında takas iptal edilirse eşyaları geri verme
+on inventory close:
+    if name of event-inventory is "&8&lGüvenli Takas":
+        set {_partner} to {takas_aktif::%player%}
+        delete {takas_aktif::%player%}
+        delete {takas_aktif::%{_partner}%}
+        
+        # Eğer takas başarıyla bitmeden biri menüyü kapatırsa eşyaları iade et
+        if {takas_basarili::%player%} is false:
+            send "&cTakas iptal edildi, eşyaların geri verildi!" to player
+            # Sol tarafın eşyaları
+            loop 0, 1, 2, 3, 9, 10, 11, 12:
+                set {_item} to slot loop-value of event-inventory
+                if {_item} is not air:
+                    give {_item} to player
+            # Sağ tarafın eşyaları
+            loop 5, 6, 7, 8, 14, 15, 16, 17:
+                set {_item} to slot loop-value of event-inventory
+                if {_item} is not air:
+                    give {_item} to {_partner}
+                    
+            if {_partner} is online:
+                close {_partner}'s inventory
+
+# ==========================================
+# 4. AİRDROP (YARDIM KUTUSU) ETKİNLİĞİ
+# ==========================================
+# Her 2 saatte bir otomatik düşer
+every 2 hours:
+    execute console command "/airdropbaslat"
+
+command /airdropbaslat:
+    permission: op
+    trigger:
+        # X ve Z için haritada -2000 ile 2000 arasında rastgele bir yer seçer
+        set {_x} to random integer between -2000 and 2000
+        set {_z} to random integer between -2000 and 2000
+        
+        # Seçilen yerin en üstündeki güvenli bloğu (havayı değil, yeri) bulur
+        set {_loc} to highest solid block at location at {_x}, 0, {_z} in world "world"
+        
+        # O bloğun 1 üstüne sandığı koyar
+        add 1 to y-coordinate of {_loc}
+        set block at {_loc} to chest
+        
+        # Airdrop ganimetlerini sandığa doldurur
+        add 2 of diamond block to inventory of block at {_loc}
+        add 5 of golden apple to inventory of block at {_loc}
+        add 1 of enchanted golden apple to inventory of block at {_loc}
+        add 1 of netherite ingot to inventory of block at {_loc}
+        add 32 of iron ingot to inventory of block at {_loc}
+        
+        # Tüm sunucuya yerini duyur ve dikkat çekmek için şimşek çaktır
+        broadcast "&8&m----------------------------------------"
+        broadcast "&3&lAİRDROP DÜŞTÜ!"
+        broadcast "&eOrmanın derinliklerine bir Mühimmat Sandığı bırakıldı!"
+        broadcast "&7İçinde efsanevi eşyalar var, ilk giden alır!"
+        broadcast "&aKoordinatlar &8» &fX: %{_x}%, Z: %{_z}%"
+        broadcast "&8&m----------------------------------------"
+        
+        # Düştüğü yere 3 kere şimşek çaktır ki uzaktan gözüksün
+        loop 3 times:
+            strike lightning effect at {_loc}
+            wait 10 ticks

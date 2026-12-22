@@ -1,0 +1,107 @@
+# ==========================================================
+#  SAMBASMP - OPTİMİZASYON SİSTEMİ (lag / FPS düşmesi önleme)
+#  - Yerdeki eşya ve ok temizliği (geri sayımlı)
+#  - Hayvan ve canavar kalabalığı sınırı
+#  - /lag bilgi paneli, /temizle (admin) komutları
+# ==========================================================
+
+options:
+    prefix: &6&lSAMBASMP &8»
+    # Kaç dakikada bir otomatik temizlik yapılsın
+    temizlik_dakika: 5
+    # Oyuncunun etrafındaki alanda, TÜR BAŞINA izin verilen en fazla hayvan (inek, domuz, koyun, tavuk)
+    hayvan_limit: 40
+    # Oyuncunun etrafındaki alanda, TÜR BAŞINA izin verilen en fazla canavar
+    canavar_limit: 40
+    # Limitin kontrol edileceği yarıçap (blok)
+    kontrol_yaricap: 32
+
+on load:
+    # Aynı bloğa sıkışan moblar 16'dan fazla olursa hasar alır (mob yığılması lag'ını keser)
+    execute console command "gamerule maxEntityCramming 16"
+    send "[OPT] Optimizasyon sistemi yuklendi." to console
+
+# ==========================================================
+# 1. TEMİZLİK FONKSİYONU
+# ==========================================================
+# Yerdeki eşyaları ve yerde kalmış okları siler, silinen sayıyı döndürür.
+function sunucuTemizle() :: number:
+    set {_n} to 0
+    loop all entities:
+        if loop-entity is a dropped item:
+            delete loop-entity
+            add 1 to {_n}
+        else if loop-entity is an arrow:
+            delete loop-entity
+            add 1 to {_n}
+    set {optim::son_temizlik} to now
+    return {_n}
+
+# ==========================================================
+# 2. OTOMATİK TEMİZLİK (geri sayımlı)
+# ==========================================================
+every {@temizlik_dakika} minutes:
+    broadcast "{@prefix} &e30 saniye sonra yerdeki eşyalar temizlenecek! &7Değerli eşyalarını topla."
+    wait 20 seconds
+    broadcast "{@prefix} &c10 saniye sonra yerdeki eşyalar temizlenecek!"
+    wait 5 seconds
+    broadcast "{@prefix} &c5 saniye..."
+    wait 5 seconds
+    set {_sayi} to sunucuTemizle()
+    broadcast "{@prefix} &aTemizlik tamamlandı! &7%{_sayi}% yerdeki eşya/ok silindi."
+
+# ==========================================================
+# 3. HAYVAN / CANAVAR KALABALIĞI SINIRI
+#    Her oyuncunun etrafını tarar, tür başına limiti aşan fazlalığı siler.
+#    İsim verilmiş (name tag) canlılar ve köylüler ASLA silinmez.
+# ==========================================================
+every 30 seconds:
+    loop all players:
+        delete {_c::*}
+        loop all entities in radius {@kontrol_yaricap} around loop-player:
+            if loop-entity is not a player:
+                if name of loop-entity is not set:
+                    if loop-entity is a cow or pig or sheep or chicken:
+                        set {_t} to "%type of loop-entity%"
+                        add 1 to {_c::%{_t}%}
+                        if {_c::%{_t}%} > {@hayvan_limit}:
+                            delete loop-entity
+                    else if loop-entity is a monster:
+                        set {_t} to "%type of loop-entity%"
+                        add 1 to {_c::%{_t}%}
+                        if {_c::%{_t}%} > {@canavar_limit}:
+                            delete loop-entity
+
+# ==========================================================
+# 4. KOMUTLAR
+# ==========================================================
+command /temizle:
+    permission: op
+    permission message: &cBu komutu sadece adminler kullanabilir!
+    trigger:
+        set {_sayi} to sunucuTemizle()
+        broadcast "{@prefix} &aYönetici temizlik yaptı! &7%{_sayi}% yerdeki eşya/ok silindi."
+
+command /lag:
+    aliases: /performans, /lagbilgi
+    trigger:
+        set {_hepsi} to 0
+        set {_esya} to 0
+        set {_canli} to 0
+        loop all entities:
+            add 1 to {_hepsi}
+            if loop-entity is a dropped item:
+                add 1 to {_esya}
+            else if loop-entity is a living entity:
+                add 1 to {_canli}
+        send "&8&m--------------------------------" to player
+        send "&6&lSunucu Durumu" to player
+        send " &8▪ &7Çevrimiçi oyuncu: &e%size of all players%" to player
+        send " &8▪ &7Toplam varlık: &e%{_hepsi}%" to player
+        send " &8▪ &7Canlı (mob/hayvan): &e%{_canli}%" to player
+        send " &8▪ &7Yerdeki eşya: &e%{_esya}%" to player
+        if {optim::son_temizlik} is set:
+            send " &8▪ &7Son temizlik: &e%difference between {optim::son_temizlik} and now% önce" to player
+        else:
+            send " &8▪ &7Son temizlik: &eHenüz yapılmadı" to player
+        send "&8&m--------------------------------" to player

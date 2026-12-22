@@ -1,0 +1,194 @@
+# ==========================================
+# 1. RTP (RASTGELE IŞINLANMA) SİSTEMİ
+# ==========================================
+command /rtp:
+    trigger:
+        # 1 Satırlık (9 slotlu) menü açıyoruz
+        set {_gui} to chest inventory with 1 row named "&d&lRastgele Işınlanma"
+        
+        # Etrafı siyah camla süslüyoruz ki havalı dursun
+        loop 9 times:
+            set slot loop-number - 1 of {_gui} to black stained glass pane named " "
+            
+        # Çimen - 1 Boşluk - Netherrack - 1 Boşluk - End Taşı
+        # 0'dan başladığı için Slotlar: 2, 4 ve 6'ya denk geliyor
+        set slot 2 of {_gui} to grass block named "&a&lOrman (Dünya)" with lore "&7Normal dünyada rastgele ışınlan!"
+        set slot 4 of {_gui} to netherrack named "&c&lNether" with lore "&7Cehennemde rastgele ışınlan!"
+        set slot 6 of {_gui} to end stone named "&e&lEnd" with lore "&7End dünyasında rastgele ışınlan!"
+        
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&d&lRastgele Işınlanma":
+        cancel event
+        
+        # ORMAN (DÜNYA) - SLOT 2
+        if index of event-slot is 2:
+            close player's inventory
+            send "&aDünyada güvenli bir yer aranıyor..." to player
+            set {_bulundu} to false
+            loop 30 times: # Oyuncu lava düşmesin diye 30 kere güvenli blok tarar
+                set {_x} to random integer between -3000 and 3000
+                set {_z} to random integer between -3000 and 3000
+                set {_loc} to highest solid block at location at {_x}, 0, {_z} in world "world"
+                if block above {_loc} is air:
+                    if block at {_loc} is not water or lava:
+                        teleport player to block above {_loc}
+                        send "&aRastgele bir yere ışınlandın!" to player
+                        set {_bulundu} to true
+                        stop loop
+            if {_bulundu} is false:
+                send "&cGüvenli bir yer bulunamadı, tekrar dene!" to player
+
+        # NETHER - SLOT 4
+        else if index of event-slot is 4:
+            close player's inventory
+            send "&cNether'da güvenli bir yer aranıyor..." to player
+            set {_bulundu} to false
+            loop 50 times:
+                set {_x} to random integer between -1500 and 1500
+                set {_z} to random integer between -1500 and 1500
+                set {_y} to random integer between 35 and 100
+                set {_loc} to location at {_x}, {_y}, {_z} in world "world_nether"
+                if block at {_loc} is air:
+                    if block above {_loc} is air:
+                        if block below {_loc} is solid:
+                            if block below {_loc} is not lava or fire:
+                                teleport player to {_loc}
+                                send "&cNether'da rastgele bir yere ışınlandın!" to player
+                                set {_bulundu} to true
+                                stop loop
+            if {_bulundu} is false:
+                send "&cGüvenli bir yer bulunamadı, tekrar dene!" to player
+
+        # END - SLOT 6
+        else if index of event-slot is 6:
+            close player's inventory
+            send "&eEnd'de güvenli bir yer aranıyor..." to player
+            set {_bulundu} to false
+            loop 30 times:
+                set {_x} to random integer between -2000 and 2000
+                set {_z} to random integer between -2000 and 2000
+                set {_loc} to highest solid block at location at {_x}, 0, {_z} in world "world_the_end"
+                if block above {_loc} is air:
+                    if block at {_loc} is not air or water or lava:
+                        teleport player to block above {_loc}
+                        send "&eEnd'de rastgele bir yere ışınlandın!" to player
+                        set {_bulundu} to true
+                        stop loop
+            if {_bulundu} is false:
+                send "&cGüvenli bir yer bulunamadı, tekrar dene!" to player
+
+# ==========================================
+# 2. SETHOME SİSTEMİ (MENÜLÜ VE 5 SANİYE BEKLEMELİ)
+# ==========================================
+command /sethome:
+    trigger:
+        execute player command "/home"
+
+command /home:
+    trigger:
+        set {_gui} to chest inventory with 3 rows named "&a&lEvlerim"
+        
+        # Etrafı gri camla süslüyoruz
+        loop 27 times:
+            set slot loop-number - 1 of {_gui} to gray stained glass pane named " "
+        
+        # 1. EV KONTROLÜ
+        if {ev1::%player%} is set:
+            set slot 11 of {_gui} to red bed named "&c&lEv 1 (Dolu)" with lore "&7Işınlanmak için tıkla."
+            set slot 20 of {_gui} to white dye named "&4Ev 1'i Sil" with lore "&7Bu evi silmek için tıkla."
+        else:
+            set slot 11 of {_gui} to white bed named "&f&lEv 1 (Boş)" with lore "&eŞu anki konumunu kaydetmek için tıkla."
+            set slot 20 of {_gui} to white dye named "&7Ev Yok" with lore "&7Önce yatağa tıklayıp ev belirle."
+            
+        # 2. EV KONTROLÜ
+        if {ev2::%player%} is set:
+            set slot 13 of {_gui} to red bed named "&c&lEv 2 (Dolu)" with lore "&7Işınlanmak için tıkla."
+            set slot 22 of {_gui} to white dye named "&4Ev 2'yi Sil" with lore "&7Bu evi silmek için tıkla."
+        else:
+            set slot 13 of {_gui} to white bed named "&f&lEv 2 (Boş)" with lore "&eŞu anki konumunu kaydetmek için tıkla."
+            set slot 22 of {_gui} to white dye named "&7Ev Yok" with lore "&7Önce yatağa tıklayıp ev belirle."
+            
+        # 3. EV KONTROLÜ
+        if {ev3::%player%} is set:
+            set slot 15 of {_gui} to red bed named "&c&lEv 3 (Dolu)" with lore "&7Işınlanmak için tıkla."
+            set slot 24 of {_gui} to white dye named "&4Ev 3'ü Sil" with lore "&7Bu evi silmek için tıkla."
+        else:
+            set slot 15 of {_gui} to white bed named "&f&lEv 3 (Boş)" with lore "&eŞu anki konumunu kaydetmek için tıkla."
+            set slot 24 of {_gui} to white dye named "&7Ev Yok" with lore "&7Önce yatağa tıklayıp ev belirle."
+
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&a&lEvlerim":
+        cancel event
+        
+        # --- 1. EV İŞLEMLERİ ---
+        if index of event-slot is 11:
+            close player's inventory
+            if {ev1::%player%} is not set:
+                set {ev1::%player%} to player's location
+                send "&aEv 1 başarıyla bulunduğun konuma kaydedildi!" to player
+            else:
+                set {tpa_donma::%player%} to true
+                loop 5 times:
+                    if player is online:
+                        send title "&c&l%6 - loop-number%" with subtitle "&eEv 1'e ışınlanıyorsun, bekle..." to player for 1 seconds
+                        wait 1 second
+                delete {tpa_donma::%player%}
+                if player is online:
+                    teleport player to {ev1::%player%}
+                    send title "&a&lBAŞARILI!" with subtitle "&eEvine geldin." to player for 2 seconds
+
+        else if index of event-slot is 20:
+            if {ev1::%player%} is set:
+                close player's inventory
+                delete {ev1::%player%}
+                send "&cEv 1 başarıyla silindi!" to player
+                
+        # --- 2. EV İŞLEMLERİ ---
+        else if index of event-slot is 13:
+            close player's inventory
+            if {ev2::%player%} is not set:
+                set {ev2::%player%} to player's location
+                send "&aEv 2 başarıyla bulunduğun konuma kaydedildi!" to player
+            else:
+                set {tpa_donma::%player%} to true
+                loop 5 times:
+                    if player is online:
+                        send title "&c&l%6 - loop-number%" with subtitle "&eEv 2'ye ışınlanıyorsun, bekle..." to player for 1 seconds
+                        wait 1 second
+                delete {tpa_donma::%player%}
+                if player is online:
+                    teleport player to {ev2::%player%}
+                    send title "&a&lBAŞARILI!" with subtitle "&eEvine geldin." to player for 2 seconds
+
+        else if index of event-slot is 22:
+            if {ev2::%player%} is set:
+                close player's inventory
+                delete {ev2::%player%}
+                send "&cEv 2 başarıyla silindi!" to player
+
+        # --- 3. EV İŞLEMLERİ ---
+        else if index of event-slot is 15:
+            close player's inventory
+            if {ev3::%player%} is not set:
+                set {ev3::%player%} to player's location
+                send "&aEv 3 başarıyla bulunduğun konuma kaydedildi!" to player
+            else:
+                set {tpa_donma::%player%} to true
+                loop 5 times:
+                    if player is online:
+                        send title "&c&l%6 - loop-number%" with subtitle "&eEv 3'e ışınlanıyorsun, bekle..." to player for 1 seconds
+                        wait 1 second
+                delete {tpa_donma::%player%}
+                if player is online:
+                    teleport player to {ev3::%player%}
+                    send title "&a&lBAŞARILI!" with subtitle "&eEvine geldin." to player for 2 seconds
+
+        else if index of event-slot is 24:
+            if {ev3::%player%} is set:
+                close player's inventory
+                delete {ev3::%player%}
+                send "&cEv 3 başarıyla silindi!" to player

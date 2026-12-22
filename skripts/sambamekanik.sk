@@ -1,0 +1,109 @@
+# ==========================================
+# 1. KANLI AY (BLOOD MOON) SİSTEMİ
+# ==========================================
+# Oyun içinde her akşam saat 20:00 olduğunda %15 ihtimalle tetiklenir
+at 20:00:
+    chance of 15%:
+        set {kanli_ay} to true
+        broadcast "&8&m----------------------------------------"
+        broadcast "&4&lKANLI AY YÜKSELİYOR..."
+        broadcast "&cZombiler ve iskeletler artık daha güçlü ve hızlı."
+        broadcast "&eAncak onları kesmek ekstra para kazandıracak. Hayatta kal!"
+        broadcast "&8&m----------------------------------------"
+        loop all players:
+            send title "&4&lKANLI AY" with subtitle "&cAv başlasın!" to loop-player for 5 seconds
+            play sound "entity.wither.spawn" to loop-player
+
+# Sabah 06:00 olduğunda kanlı ay biter
+at 06:00:
+    if {kanli_ay} is true:
+        set {kanli_ay} to false
+        broadcast "&aGüneş doğdu, Kanlı Ay sona erdi. Artık güvendesiniz."
+
+# Kanlı Ay'da doğan yaratıklar çıldırır
+on spawn of a zombie or skeleton or spider or creeper:
+    if {kanli_ay} is true:
+        apply speed 2 to event-entity for 999 days
+        apply strength 2 to event-entity for 999 days
+        set name of event-entity to "&cKanlı Ay Yaratığı"
+
+# Kanlı Ay'da yaratık kesenler fazladan para kazanır
+on death of zombie or skeleton or spider or creeper:
+    if {kanli_ay} is true:
+        if attacker is a player:
+            add 25 to {para::%attacker%}
+            send action bar "&6+25 ₺ &c(Kanlı Ay Bonusu)" to attacker
+
+# ==========================================
+# 2. FİZİKSEL MEZAR SİSTEMİ (GRAVES)
+# ==========================================
+on death of player:
+    # Lobi dünyasında veya minigame'de değilse çalışır
+    if {lobide::%victim%} is not set:
+        # Oyuncunun eşyalarını yere saçılmaktan kurtarır
+        set {_drops::*} to drops
+        clear drops
+        
+        # Öldüğü tam bloğa bir sandık koyar
+        set {_loc} to location of victim
+        set block at {_loc} to chest
+        
+        # Sandığın içine oyuncunun saçılacak tüm eşyalarını doldurur
+        loop {_drops::*}:
+            add loop-value to inventory of block at {_loc}
+            
+        send "&cÖldün! Tüm eşyaların öldüğün yerdeki mezar sandığına kilitlendi." to victim
+        send "&eMezarının Koordinatları &8» &fX: %x-coordinate of {_loc}%, Y: %y-coordinate of {_loc}%, Z: %z-coordinate of {_loc}%" to victim
+
+# ==========================================
+# 3. KAMP ATEŞİ İYİLEŞTİRMESİ
+# ==========================================
+every 3 seconds:
+    loop all players:
+        # Oyuncunun etrafındaki 5 blokluk alanı tarar
+        loop blocks in radius 5 around loop-player:
+            # Yakınında kamp ateşi varsa canını yavaşça doldurur
+            if loop-block is campfire or soul campfire:
+                apply regeneration 1 to loop-player for 4 seconds
+                stop loop # 1 tane kamp ateşi bulması yeterli, döngüyü bitirir
+
+# ==========================================
+# 4. MUTANT BOSS (SAMBA KRALI ZOMBİ)
+# ==========================================
+on spawn of a zombie:
+    # Oyunda bir zombi doğduğunda %2 gibi düşük bir ihtimalle Boss'a dönüşür
+    chance of 2%:
+        set name of event-entity to "&4&lSamba Kralı Zombi"
+        set max health of event-entity to 200
+        heal event-entity
+        
+        # Boss'a full elmas zırh ve kılıç giydirilir
+        equip event-entity with diamond helmet
+        equip event-entity with diamond chestplate
+        equip event-entity with diamond leggings
+        equip event-entity with diamond boots
+        set tool of event-entity to diamond sword of sharpness 5
+        
+        apply speed 1 to event-entity for 999 days
+        
+        # Etraftaki 50 blok yakındaki oyunculara korkutucu uyarı gider
+        loop players in radius 50 around event-entity:
+            send "&4&lDİKKAT! &cYakınlarında dehşet verici bir Samba Kralı Zombi belirdi!" to loop-player
+            play sound "entity.ender_dragon.growl" to loop-player
+
+on death of zombie:
+    # Eğer ölen zombi Boss ise ganimetleri dağıt
+    if name of victim is "&4&lSamba Kralı Zombi":
+        if attacker is a player:
+            broadcast "&8&m----------------------------------------"
+            broadcast "&6&lKAHRAMAN! &e%attacker%&7, ormanda dehşet saçan &cSamba Kralı Zombi'yi &7alt etti!"
+            broadcast "&8&m----------------------------------------"
+            
+            # Yere fiziksel efsanevi ganimetler düşer
+            drop 1 of diamond block at victim
+            drop 3 of golden apple at victim
+            drop 1 of enchanted golden apple at victim
+            
+            # Kesen kişiye anında büyük para ödülü gider
+            add 10000 to {para::%attacker%}
+            send "&aBoss'u kestiğin için &6+10000 ₺ &akazandın!" to attacker

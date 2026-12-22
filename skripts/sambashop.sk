@@ -1,0 +1,438 @@
+# ==========================================
+# 1. ANA MARKET MENÜSÜ (/shop)
+# ==========================================
+command /shop:
+    trigger:
+        set {_gui} to chest inventory with 3 rows named "&6&lMarket Menüsü"
+        
+        # Etrafı siyah camla kapat
+        loop 27 times:
+            set slot loop-number - 1 of {_gui} to black stained glass pane named " "
+            
+        # Kategoriler (Aralarında 1 boşluk var: Slot 10, 12, 14, 16)
+        set slot 10 of {_gui} to diamond sword named "&c&lSavaş Eşyaları" with lore "&7Silah, zırh ve kalkan satın al."
+        set slot 12 of {_gui} to golden apple named "&a&lYemekler" with lore "&7Biftek, altın elma vb. satın al."
+        set slot 14 of {_gui} to oak log named "&e&lYapı Blokları" with lore "&730 farklı yapı bloğu satın al."
+        set slot 16 of {_gui} to brick named "&b&lMaden ve Malzemeler" with lore "&7Değerli madenleri satın al."
+        
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&6&lMarket Menüsü":
+        cancel event
+        if index of event-slot is 10:
+            execute player command "/shopsavas"
+        else if index of event-slot is 12:
+            execute player command "/shopyemek"
+        else if index of event-slot is 14:
+            execute player command "/shopblok"
+        else if index of event-slot is 16:
+            execute player command "/shopmaden"
+
+# ==========================================
+# 2. SAVAŞ EŞYALARI MENÜSÜ
+# ==========================================
+command /shopsavas:
+    trigger:
+        set {_gui} to chest inventory with 3 rows named "&c&lSavaş Eşyaları"
+        set slot 0 of {_gui} to diamond sword named "&bElmas Kılıç" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &63000 ₺"
+        set slot 1 of {_gui} to iron sword named "&fDemir Kılıç" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61000 ₺"
+        set slot 2 of {_gui} to bow named "&eYay" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &6500 ₺"
+        set slot 3 of {_gui} to arrow named "&fOk" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6160 ₺"
+        set slot 4 of {_gui} to shield named "&eKalkan" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61000 ₺"
+        
+        set slot 9 of {_gui} to diamond helmet named "&bElmas Kask" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &62500 ₺"
+        set slot 10 of {_gui} to diamond chestplate named "&bElmas Göğüslük" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &64000 ₺"
+        set slot 11 of {_gui} to diamond leggings named "&bElmas Pantolon" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &63500 ₺"
+        set slot 12 of {_gui} to diamond boots named "&bElmas Bot" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &62000 ₺"
+        
+        set slot 14 of {_gui} to iron helmet named "&fDemir Kask" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61000 ₺"
+        set slot 15 of {_gui} to iron chestplate named "&fDemir Göğüslük" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61500 ₺"
+        set slot 16 of {_gui} to iron leggings named "&fDemir Pantolon" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61200 ₺"
+        set slot 17 of {_gui} to iron boots named "&fDemir Bot" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &6800 ₺"
+        
+        set slot 22 of {_gui} to barrier named "&c&lGeri Dön"
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&c&lSavaş Eşyaları":
+        cancel event
+        if index of event-slot is 22:
+            execute player command "/shop"
+            stop
+            
+        set {_fiyat} to 0
+        if index of event-slot is 0:
+            set {_fiyat} to 3000
+            set {_adet} to 1
+            set {_esya} to diamond sword
+        else if index of event-slot is 1:
+            set {_fiyat} to 1000
+            set {_adet} to 1
+            set {_esya} to iron sword
+        else if index of event-slot is 2:
+            set {_fiyat} to 500
+            set {_adet} to 1
+            set {_esya} to bow
+        else if index of event-slot is 3:
+            set {_fiyat} to 160
+            set {_adet} to 16
+            set {_esya} to arrow
+        else if index of event-slot is 4:
+            set {_fiyat} to 1000
+            set {_adet} to 1
+            set {_esya} to shield
+        else if index of event-slot is 9:
+            set {_fiyat} to 2500
+            set {_adet} to 1
+            set {_esya} to diamond helmet
+        else if index of event-slot is 10:
+            set {_fiyat} to 4000
+            set {_adet} to 1
+            set {_esya} to diamond chestplate
+        else if index of event-slot is 11:
+            set {_fiyat} to 3500
+            set {_adet} to 1
+            set {_esya} to diamond leggings
+        else if index of event-slot is 12:
+            set {_fiyat} to 2000
+            set {_adet} to 1
+            set {_esya} to diamond boots
+        else if index of event-slot is 14:
+            set {_fiyat} to 1000
+            set {_adet} to 1
+            set {_esya} to iron helmet
+        else if index of event-slot is 15:
+            set {_fiyat} to 1500
+            set {_adet} to 1
+            set {_esya} to iron chestplate
+        else if index of event-slot is 16:
+            set {_fiyat} to 1200
+            set {_adet} to 1
+            set {_esya} to iron leggings
+        else if index of event-slot is 17:
+            set {_fiyat} to 800
+            set {_adet} to 1
+            set {_esya} to iron boots
+
+        if {_fiyat} > 0:
+            if {para::%player%} >= {_fiyat}:
+                remove {_fiyat} from {para::%player%}
+                give {_adet} of {_esya} to player
+                send "&aSatın alım başarılı! &c-%{_fiyat}% ₺" to player
+            else:
+                send "&cYeterli paran yok! &7Gereken: &e%{_fiyat}% ₺" to player
+
+# ==========================================
+# 3. YEMEKLER MENÜSÜ
+# ==========================================
+command /shopyemek:
+    trigger:
+        set {_gui} to chest inventory with 3 rows named "&a&lYemekler"
+        set slot 0 of {_gui} to cooked beef named "&eBiftek" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6800 ₺"
+        set slot 1 of {_gui} to golden carrot named "&6Altın Havuç" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &61600 ₺"
+        set slot 2 of {_gui} to golden apple named "&eAltın Elma" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &6500 ₺"
+        set slot 3 of {_gui} to enchanted golden apple named "&dBüyülü Altın Elma" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &65000 ₺"
+        set slot 4 of {_gui} to bread named "&eEkmek" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6320 ₺"
+        set slot 5 of {_gui} to cooked porkchop named "&ePişmiş Domuz Eti" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6800 ₺"
+        set slot 6 of {_gui} to baked potato named "&eFırınlanmış Patates" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6480 ₺"
+        
+        set slot 22 of {_gui} to barrier named "&c&lGeri Dön"
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&a&lYemekler":
+        cancel event
+        if index of event-slot is 22:
+            execute player command "/shop"
+            stop
+            
+        set {_fiyat} to 0
+        if index of event-slot is 0:
+            set {_fiyat} to 800
+            set {_adet} to 16
+            set {_esya} to cooked beef
+        else if index of event-slot is 1:
+            set {_fiyat} to 1600
+            set {_adet} to 16
+            set {_esya} to golden carrot
+        else if index of event-slot is 2:
+            set {_fiyat} to 500
+            set {_adet} to 1
+            set {_esya} to golden apple
+        else if index of event-slot is 3:
+            set {_fiyat} to 5000
+            set {_adet} to 1
+            set {_esya} to enchanted golden apple
+        else if index of event-slot is 4:
+            set {_fiyat} to 320
+            set {_adet} to 16
+            set {_esya} to bread
+        else if index of event-slot is 5:
+            set {_fiyat} to 800
+            set {_adet} to 16
+            set {_esya} to cooked porkchop
+        else if index of event-slot is 6:
+            set {_fiyat} to 480
+            set {_adet} to 16
+            set {_esya} to baked potato
+
+        if {_fiyat} > 0:
+            if {para::%player%} >= {_fiyat}:
+                remove {_fiyat} from {para::%player%}
+                give {_adet} of {_esya} to player
+                send "&aSatın alım başarılı! &c-%{_fiyat}% ₺" to player
+            else:
+                send "&cYeterli paran yok!" to player
+
+# ==========================================
+# 4. YAPI BLOKLARI MENÜSÜ (30 BLOK)
+# ==========================================
+command /shopblok:
+    trigger:
+        set {_gui} to chest inventory with 4 rows named "&e&lYapı Blokları"
+        set slot 0 of {_gui} to dirt named "&fToprak" with lore "&7Miktar: 64 | Fiyat: &6128 ₺"
+        set slot 1 of {_gui} to cobblestone named "&fKırıktaş" with lore "&7Miktar: 64 | Fiyat: &6320 ₺"
+        set slot 2 of {_gui} to stone named "&fTaş" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 3 of {_gui} to oak log named "&fMeşe Kütüğü" with lore "&7Miktar: 64 | Fiyat: &69600 ₺"
+        set slot 4 of {_gui} to birch log named "&fHuş Kütüğü" with lore "&7Miktar: 64 | Fiyat: &69600 ₺"
+        set slot 5 of {_gui} to spruce log named "&fLadin Kütüğü" with lore "&7Miktar: 64 | Fiyat: &69600 ₺"
+        set slot 6 of {_gui} to oak planks named "&fMeşe Tahtası" with lore "&7Miktar: 64 | Fiyat: &62400 ₺"
+        set slot 7 of {_gui} to glass named "&fCam" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 8 of {_gui} to obsidian named "&5Obsidyen" with lore "&7Miktar: 64 | Fiyat: &632000 ₺"
+        set slot 9 of {_gui} to sand named "&fKum" with lore "&7Miktar: 64 | Fiyat: &6320 ₺"
+        set slot 10 of {_gui} to gravel named "&fÇakıl" with lore "&7Miktar: 64 | Fiyat: &6320 ₺"
+        set slot 11 of {_gui} to bricks named "&fTuğla Bloğu" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 12 of {_gui} to stone bricks named "&fTaş Tuğla" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 13 of {_gui} to netherrack named "&cNether Taşı" with lore "&7Miktar: 64 | Fiyat: &6128 ₺"
+        set slot 14 of {_gui} to end stone named "&eEnd Taşı" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 15 of {_gui} to glowstone named "&eIşık Taşı" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 16 of {_gui} to sea lantern named "&bDeniz Feneri" with lore "&7Miktar: 64 | Fiyat: &63200 ₺"
+        set slot 17 of {_gui} to quartz block named "&fKuvars Bloğu" with lore "&7Miktar: 64 | Fiyat: &63200 ₺"
+        set slot 18 of {_gui} to white concrete named "&fBeyaz Beton" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 19 of {_gui} to black concrete named "&8Siyah Beton" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 20 of {_gui} to red concrete named "&cKırmızı Beton" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 21 of {_gui} to blue concrete named "&9Mavi Beton" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 22 of {_gui} to yellow concrete named "&eSarı Beton" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 23 of {_gui} to green concrete named "&aYeşil Beton" with lore "&7Miktar: 64 | Fiyat: &61280 ₺"
+        set slot 24 of {_gui} to terracotta named "&6Terrakotta" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 25 of {_gui} to white wool named "&fBeyaz Yün" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 26 of {_gui} to red wool named "&cKırmızı Yün" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 27 of {_gui} to black wool named "&8Siyah Yün" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 28 of {_gui} to blue wool named "&9Mavi Yün" with lore "&7Miktar: 64 | Fiyat: &6640 ₺"
+        set slot 29 of {_gui} to oak leaves named "&aYaprak" with lore "&7Miktar: 64 | Fiyat: &6128 ₺"
+        
+        set slot 31 of {_gui} to barrier named "&c&lGeri Dön"
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&e&lYapı Blokları":
+        cancel event
+        if index of event-slot is 31:
+            execute player command "/shop"
+            stop
+            
+        set {_fiyat} to 0
+        set {_adet} to 64
+        
+        if index of event-slot is 0:
+            set {_fiyat} to 128
+            set {_esya} to dirt
+        else if index of event-slot is 1:
+            set {_fiyat} to 320
+            set {_esya} to cobblestone
+        else if index of event-slot is 2:
+            set {_fiyat} to 640
+            set {_esya} to stone
+        else if index of event-slot is 3:
+            set {_fiyat} to 9600
+            set {_esya} to oak log
+        else if index of event-slot is 4:
+            set {_fiyat} to 9600
+            set {_esya} to birch log
+        else if index of event-slot is 5:
+            set {_fiyat} to 9600
+            set {_esya} to spruce log
+        else if index of event-slot is 6:
+            set {_fiyat} to 2400
+            set {_esya} to oak planks
+        else if index of event-slot is 7:
+            set {_fiyat} to 640
+            set {_esya} to glass
+        else if index of event-slot is 8:
+            set {_fiyat} to 32000
+            set {_esya} to obsidian
+        else if index of event-slot is 9:
+            set {_fiyat} to 320
+            set {_esya} to sand
+        else if index of event-slot is 10:
+            set {_fiyat} to 320
+            set {_esya} to gravel
+        else if index of event-slot is 11:
+            set {_fiyat} to 1280
+            set {_esya} to bricks
+        else if index of event-slot is 12:
+            set {_fiyat} to 640
+            set {_esya} to stone bricks
+        else if index of event-slot is 13:
+            set {_fiyat} to 128
+            set {_esya} to netherrack
+        else if index of event-slot is 14:
+            set {_fiyat} to 640
+            set {_esya} to end stone
+        else if index of event-slot is 15:
+            set {_fiyat} to 1280
+            set {_esya} to glowstone
+        else if index of event-slot is 16:
+            set {_fiyat} to 3200
+            set {_esya} to sea lantern
+        else if index of event-slot is 17:
+            set {_fiyat} to 3200
+            set {_esya} to quartz block
+        else if index of event-slot is 18:
+            set {_fiyat} to 1280
+            set {_esya} to white concrete
+        else if index of event-slot is 19:
+            set {_fiyat} to 1280
+            set {_esya} to black concrete
+        else if index of event-slot is 20:
+            set {_fiyat} to 1280
+            set {_esya} to red concrete
+        else if index of event-slot is 21:
+            set {_fiyat} to 1280
+            set {_esya} to blue concrete
+        else if index of event-slot is 22:
+            set {_fiyat} to 1280
+            set {_esya} to yellow concrete
+        else if index of event-slot is 23:
+            set {_fiyat} to 1280
+            set {_esya} to green concrete
+        else if index of event-slot is 24:
+            set {_fiyat} to 640
+            set {_esya} to terracotta
+        else if index of event-slot is 25:
+            set {_fiyat} to 640
+            set {_esya} to white wool
+        else if index of event-slot is 26:
+            set {_fiyat} to 640
+            set {_esya} to red wool
+        else if index of event-slot is 27:
+            set {_fiyat} to 640
+            set {_esya} to black wool
+        else if index of event-slot is 28:
+            set {_fiyat} to 640
+            set {_esya} to blue wool
+        else if index of event-slot is 29:
+            set {_fiyat} to 128
+            set {_esya} to oak leaves
+
+        if {_fiyat} > 0:
+            if {para::%player%} >= {_fiyat}:
+                remove {_fiyat} from {para::%player%}
+                give {_adet} of {_esya} to player
+                send "&aSatın alım başarılı! &c-%{_fiyat}% ₺" to player
+            else:
+                send "&cYeterli paran yok!" to player
+
+# ==========================================
+# 5. MADENLER VE MALZEMELER MENÜSÜ
+# ==========================================
+command /shopmaden:
+    trigger:
+        set {_gui} to chest inventory with 3 rows named "&b&lMadenler ve Malzemeler"
+        set slot 0 of {_gui} to coal named "&8Kömür" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6800 ₺"
+        set slot 1 of {_gui} to iron ingot named "&fDemir Külçesi" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &65600 ₺"
+        set slot 2 of {_gui} to gold ingot named "&6Altın Külçesi" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &67200 ₺"
+        set slot 3 of {_gui} to diamond named "&bElmas" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61500 ₺"
+        set slot 4 of {_gui} to emerald named "&aZümrüt" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &62000 ₺"
+        set slot 5 of {_gui} to netherite ingot named "&8Netherite Külçesi" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &615000 ₺"
+        set slot 6 of {_gui} to lapis named "&9Lapis" with lore "&7Miktar: &e64 Adet" and "&7Fiyat: &61280 ₺"
+        set slot 7 of {_gui} to redstone named "&cKızıltaş" with lore "&7Miktar: &e64 Adet" and "&7Fiyat: &61280 ₺"
+        
+        set slot 9 of {_gui} to iron block named "&fDemir Bloğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &63150 ₺"
+        set slot 10 of {_gui} to gold block named "&6Altın Bloğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &64050 ₺"
+        set slot 11 of {_gui} to diamond block named "&bElmas Bloğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &613500 ₺"
+        set slot 12 of {_gui} to brick named "&cTuğla (Eşya)" with lore "&7Miktar: &e16 Adet" and "&7Fiyat: &6800 ₺"
+        set slot 13 of {_gui} to slimeball named "&aBalçık Topu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &6500 ₺"
+        set slot 14 of {_gui} to ender pearl named "&3Ender İncisi" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61000 ₺"
+        set slot 15 of {_gui} to blaze rod named "&6Blaze Çubuğu" with lore "&7Miktar: &e1 Adet" and "&7Fiyat: &61500 ₺"
+        
+        set slot 22 of {_gui} to barrier named "&c&lGeri Dön"
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory is "&b&lMadenler ve Malzemeler":
+        cancel event
+        if index of event-slot is 22:
+            execute player command "/shop"
+            stop
+            
+        set {_fiyat} to 0
+        if index of event-slot is 0:
+            set {_fiyat} to 800
+            set {_adet} to 16
+            set {_esya} to coal
+        else if index of event-slot is 1:
+            set {_fiyat} to 5600
+            set {_adet} to 16
+            set {_esya} to iron ingot
+        else if index of event-slot is 2:
+            set {_fiyat} to 7200
+            set {_adet} to 16
+            set {_esya} to gold ingot
+        else if index of event-slot is 3:
+            set {_fiyat} to 1500
+            set {_adet} to 1
+            set {_esya} to diamond
+        else if index of event-slot is 4:
+            set {_fiyat} to 2000
+            set {_adet} to 1
+            set {_esya} to emerald
+        else if index of event-slot is 5:
+            set {_fiyat} to 15000
+            set {_adet} to 1
+            set {_esya} to netherite ingot
+        else if index of event-slot is 6:
+            set {_fiyat} to 1280
+            set {_adet} to 64
+            set {_esya} to lapis
+        else if index of event-slot is 7:
+            set {_fiyat} to 1280
+            set {_adet} to 64
+            set {_esya} to redstone
+        else if index of event-slot is 9:
+            set {_fiyat} to 3150
+            set {_adet} to 1
+            set {_esya} to iron block
+        else if index of event-slot is 10:
+            set {_fiyat} to 4050
+            set {_adet} to 1
+            set {_esya} to gold block
+        else if index of event-slot is 11:
+            set {_fiyat} to 13500
+            set {_adet} to 1
+            set {_esya} to diamond block
+        else if index of event-slot is 12:
+            set {_fiyat} to 800
+            set {_adet} to 16
+            set {_esya} to brick
+        else if index of event-slot is 13:
+            set {_fiyat} to 500
+            set {_adet} to 1
+            set {_esya} to slimeball
+        else if index of event-slot is 14:
+            set {_fiyat} to 1000
+            set {_adet} to 1
+            set {_esya} to ender pearl
+        else if index of event-slot is 15:
+            set {_fiyat} to 1500
+            set {_adet} to 1
+            set {_esya} to blaze rod
+
+        if {_fiyat} > 0:
+            if {para::%player%} >= {_fiyat}:
+                remove {_fiyat} from {para::%player%}
+                give {_adet} of {_esya} to player
+                send "&aSatın alım başarılı! &c-%{_fiyat}% ₺" to player
+            else:
+                send "&cYeterli paran yok!" to player

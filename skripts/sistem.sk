@@ -1,0 +1,464 @@
+# ==========================================================
+#  SAMBASMP - ANA SİSTEM (v2)
+#  İçerik: Sayaçlar, Scoreboard, Para, Rank, /sell sistemi
+#
+#  ÖNEMLİ: Sohbet (on chat) ve TPA komutları artık ayarlar.sk
+#  dosyasında. Bu dosyada olmamaları gerekiyor, yoksa komutlar
+#  ve sohbet mesajları ÇAKIŞIR (mesajlar iki kere görünür).
+# ==========================================================
+
+options:
+    prefix: &6&lSAMBASMP &8»
+
+# ==========================================================
+# 1. ÖLDÜRME VE ÖLME SAYACI
+# ==========================================================
+on death of player:
+    add 1 to {olum::%victim%}
+    if attacker is a player:
+        if attacker is not victim:
+            add 1 to {les::%attacker%}
+
+# ==========================================================
+# 2. OYUN SÜRESİ SAYACI
+# ==========================================================
+every 1 minute:
+    loop all players:
+        add 1 to {sure::%loop-player%}
+
+# ==========================================================
+# 3. SCOREBOARD, NAMETAG VE RANK
+# ==========================================================
+every 3 seconds:
+    loop all players:
+        # Bedwars eklentisi ile çakışmayı önle
+        if {oyun_modu::%loop-player%} is "bedwars":
+            continue
+
+        if {olum::%loop-player%} is not set:
+            set {olum::%loop-player%} to 0
+        if {les::%loop-player%} is not set:
+            set {les::%loop-player%} to 0
+        if {sure::%loop-player%} is not set:
+            set {sure::%loop-player%} to 0
+        if {para::%loop-player%} is not set:
+            set {para::%loop-player%} to 0
+
+        # Süreyi saat / dakika olarak hesapla
+        set {_saat} to floor({sure::%loop-player%} / 60)
+        set {_dakika} to {sure::%loop-player%} mod 60
+
+        if {ozel_rank::%loop-player%} is set:
+            set {_rank} to {ozel_rank::%loop-player%}
+        else:
+            set {_rank} to "&7Normal"
+
+        set loop-player's tab list name to "%{_rank}% &f%loop-player% &8[&c%{les::%loop-player%}% Leş&8]"
+        set loop-player's display name to "%{_rank}% &f%loop-player% &8[&c%{les::%loop-player%}% Leş&8]"
+
+        set title of loop-player's scoreboard to "&6&lSAMBASMP"
+        set line 11 of loop-player's scoreboard to "&8&m------------------------"
+        set line 10 of loop-player's scoreboard to "&c⚔ &lİstatistikler"
+        set line 9 of loop-player's scoreboard to " &8▪ &7İsim: &f%loop-player%"
+        set line 8 of loop-player's scoreboard to " &8▪ &7Rank: %{_rank}%"
+        set line 7 of loop-player's scoreboard to " &8▪ &7Süre: &e%{_saat}% &7sa &e%{_dakika}% &7dk"
+        set line 6 of loop-player's scoreboard to " &8▪ &7Bakiye: &6%{para::%loop-player%}% ₺"
+        set line 5 of loop-player's scoreboard to " &8▪ &7Leş: &a%{les::%loop-player%}%"
+        set line 4 of loop-player's scoreboard to " &8▪ &7Ölüm: &c%{olum::%loop-player%}%"
+        set line 3 of loop-player's scoreboard to "&8&m------------------------&r"
+        set line 2 of loop-player's scoreboard to " "
+        set line 1 of loop-player's scoreboard to "&6▶ &fplay.sambasmp.com"
+
+# ==========================================================
+# 4. PARA KOMUTLARI
+# ==========================================================
+command /para [<text>] [<offline player>] [<integer>]:
+    permission: op
+    permission message: &cBu komutu sadece adminler kullanabilir!
+    trigger:
+        if arg-1 is "ver":
+            if arg-2 is not set or arg-3 is not set:
+                send "{@prefix} &cKullanım: &e/para ver <oyuncu> <miktar>" to player
+                stop
+            add arg-3 to {para::%arg-2%}
+            send "{@prefix} &a%arg-2% &7adlı oyuncuya &6%arg-3% ₺ &7verildi!" to player
+        else if arg-1 is "al":
+            if arg-2 is not set or arg-3 is not set:
+                send "{@prefix} &cKullanım: &e/para al <oyuncu> <miktar>" to player
+                stop
+            remove arg-3 from {para::%arg-2%}
+            send "{@prefix} &a%arg-2% &7adlı oyuncudan &6%arg-3% ₺ &7alındı!" to player
+        else if arg-1 is "ayarla":
+            if arg-2 is not set or arg-3 is not set:
+                send "{@prefix} &cKullanım: &e/para ayarla <oyuncu> <miktar>" to player
+                stop
+            set {para::%arg-2%} to arg-3
+            send "{@prefix} &a%arg-2% &7adlı oyuncunun parası &6%arg-3% ₺ &7yapıldı!" to player
+        else if arg-1 is "sil":
+            if arg-2 is not set:
+                send "{@prefix} &cKullanım: &e/para sil <oyuncu>" to player
+                stop
+            set {para::%arg-2%} to 0
+            send "{@prefix} &c%arg-2% &7adlı oyuncunun parası sıfırlandı!" to player
+        else:
+            send "{@prefix} &cKullanım: &e/para <ver|al|ayarla|sil> <oyuncu> <miktar>" to player
+
+command /bakiye [<offline player>]:
+    aliases: /bal, /balance
+    trigger:
+        if arg-1 is set:
+            if player is not op:
+                send "{@prefix} &cBaşkasının bakiyesine bakamazsın!" to player
+                stop
+            set {_b} to {para::%arg-1%}
+            if {_b} is not set:
+                set {_b} to 0
+            send "{@prefix} &a%arg-1% &7adlı oyuncunun bakiyesi: &6%{_b}% ₺" to player
+        else:
+            set {_b} to {para::%player%}
+            if {_b} is not set:
+                set {_b} to 0
+            send "{@prefix} &7Bakiyen: &6%{_b}% ₺" to player
+
+command /pay [<player>] [<integer>]:
+    trigger:
+        if arg-1 is not set or arg-2 is not set:
+            send "{@prefix} &cKullanım: &e/pay <oyuncu> <miktar>" to player
+            stop
+        if arg-2 <= 0:
+            send "{@prefix} &cGönderilecek miktar 0'dan büyük olmalı!" to player
+            stop
+
+        # Adminler bakiyeden düşmeden para verebilir
+        if player is op:
+            add arg-2 to {para::%arg-1%}
+            send "{@prefix} &a[ADMİN] &e%arg-1% &7adlı oyuncuya &6%arg-2% ₺ &7gönderdin." to player
+            send "{@prefix} &e%player% &7sana &6%arg-2% ₺ &7gönderdi!" to arg-1
+            stop
+
+        if arg-1 is player:
+            send "{@prefix} &cKendine para gönderemezsin!" to player
+            stop
+        set {_b} to {para::%player%}
+        if {_b} is not set:
+            set {_b} to 0
+        if {_b} < arg-2:
+            send "{@prefix} &cYeterli paran yok!" to player
+            stop
+
+        remove arg-2 from {para::%player%}
+        add arg-2 to {para::%arg-1%}
+        send "{@prefix} &a%arg-1% &7adlı oyuncuya &6%arg-2% ₺ &7gönderdin." to player
+        send "{@prefix} &e%player% &7sana &6%arg-2% ₺ &7gönderdi!" to arg-1
+
+# ==========================================================
+# 5. RANK KOMUTU (web sitesi uyumlu, offline oyuncuya da verilir)
+# ==========================================================
+command /rank [<offline player>] [<text>]:
+    permission: op
+    permission message: &cBu komutu sadece adminler kullanabilir!
+    trigger:
+        if arg-1 is not set or arg-2 is not set:
+            send "{@prefix} &cKullanım: &e/rank <oyuncu> <Rank_Adı | sifirla>" to player
+            stop
+        if arg-2 is "sifirla":
+            delete {ozel_rank::%arg-1%}
+            send "{@prefix} &a%arg-1% &7adlı oyuncunun özel rankı silindi, artık NORMAL." to player
+        else:
+            set {ozel_rank::%arg-1%} to colored arg-2
+            send "{@prefix} &a%arg-1% &7adlı oyuncunun rankı &e%colored arg-2% &7olarak ayarlandı!" to player
+
+# ==========================================================
+# 6. SATIŞ SİSTEMİ - FİYAT TABLOSU
+#    Format: "eşya adı|fiyat" (tanesi)
+#    Fiyat değiştirmek için sadece sayıyı değiştir, /sk reload sistem
+#    Tanınmayan bir eşya adı olursa konsola uyarı yazar, sistem bozulmaz.
+# ==========================================================
+on load:
+    delete {sellfiyat::*}
+    # ---------- HAM MADENLER ----------
+    add "raw iron|150" to {_t::*}
+    add "raw gold|200" to {_t::*}
+    add "raw copper|40" to {_t::*}
+    add "ancient debris|1500" to {_t::*}
+    add "netherite scrap|1500" to {_t::*}
+    # ---------- INGOT ----------
+    add "iron ingot|175" to {_t::*}
+    add "gold ingot|225" to {_t::*}
+    add "copper ingot|50" to {_t::*}
+    add "netherite ingot|7500" to {_t::*}
+    # ---------- DEĞERLİ TAŞLAR / TOZLAR ----------
+    add "coal|25" to {_t::*}
+    add "charcoal|20" to {_t::*}
+    add "lapis lazuli|10" to {_t::*}
+    add "redstone|10" to {_t::*}
+    add "diamond|750" to {_t::*}
+    add "emerald|1000" to {_t::*}
+    add "amethyst shard|30" to {_t::*}
+    add "nether quartz|40" to {_t::*}
+    add "iron nugget|19" to {_t::*}
+    add "gold nugget|25" to {_t::*}
+    # ---------- BLOKLAR (tam 9 katı) ----------
+    add "coal block|225" to {_t::*}
+    add "iron block|1575" to {_t::*}
+    add "gold block|2025" to {_t::*}
+    add "copper block|450" to {_t::*}
+    add "lapis block|90" to {_t::*}
+    add "redstone block|90" to {_t::*}
+    add "diamond block|6750" to {_t::*}
+    add "emerald block|9000" to {_t::*}
+    add "netherite block|67500" to {_t::*}
+    add "raw iron block|1350" to {_t::*}
+    add "raw gold block|1800" to {_t::*}
+    add "raw copper block|360" to {_t::*}
+    # ---------- AHŞAP ----------
+    add "wooden sword|3" to {_t::*}
+    add "wooden pickaxe|3" to {_t::*}
+    add "wooden axe|3" to {_t::*}
+    add "wooden shovel|2" to {_t::*}
+    add "wooden hoe|2" to {_t::*}
+    # ---------- TAŞ ----------
+    add "stone sword|8" to {_t::*}
+    add "stone pickaxe|8" to {_t::*}
+    add "stone axe|8" to {_t::*}
+    add "stone shovel|5" to {_t::*}
+    add "stone hoe|5" to {_t::*}
+    # ---------- DEMİR ----------
+    add "iron sword|50" to {_t::*}
+    add "iron pickaxe|70" to {_t::*}
+    add "iron axe|70" to {_t::*}
+    add "iron shovel|35" to {_t::*}
+    add "iron hoe|35" to {_t::*}
+    add "iron helmet|80" to {_t::*}
+    add "iron chestplate|130" to {_t::*}
+    add "iron leggings|110" to {_t::*}
+    add "iron boots|65" to {_t::*}
+    # ---------- ALTIN ----------
+    add "golden sword|70" to {_t::*}
+    add "golden pickaxe|90" to {_t::*}
+    add "golden axe|90" to {_t::*}
+    add "golden shovel|45" to {_t::*}
+    add "golden hoe|45" to {_t::*}
+    add "golden helmet|100" to {_t::*}
+    add "golden chestplate|160" to {_t::*}
+    add "golden leggings|140" to {_t::*}
+    add "golden boots|80" to {_t::*}
+    # ---------- ELMAS ----------
+    add "diamond sword|150" to {_t::*}
+    add "diamond pickaxe|200" to {_t::*}
+    add "diamond axe|200" to {_t::*}
+    add "diamond shovel|100" to {_t::*}
+    add "diamond hoe|100" to {_t::*}
+    add "diamond helmet|250" to {_t::*}
+    add "diamond chestplate|400" to {_t::*}
+    add "diamond leggings|350" to {_t::*}
+    add "diamond boots|200" to {_t::*}
+    # ---------- NETHERITE ----------
+    add "netherite sword|1000" to {_t::*}
+    add "netherite pickaxe|1500" to {_t::*}
+    add "netherite axe|1500" to {_t::*}
+    add "netherite shovel|800" to {_t::*}
+    add "netherite hoe|800" to {_t::*}
+    add "netherite helmet|1500" to {_t::*}
+    add "netherite chestplate|2400" to {_t::*}
+    add "netherite leggings|2100" to {_t::*}
+    add "netherite boots|1200" to {_t::*}
+    # ---------- DERİ / ZİNCİR ZIRH ----------
+    add "leather helmet|15" to {_t::*}
+    add "leather chestplate|25" to {_t::*}
+    add "leather leggings|20" to {_t::*}
+    add "leather boots|12" to {_t::*}
+    add "chainmail helmet|60" to {_t::*}
+    add "chainmail chestplate|100" to {_t::*}
+    add "chainmail leggings|85" to {_t::*}
+    add "chainmail boots|50" to {_t::*}
+    # ---------- SAVAŞ MALZEMELERİ ----------
+    add "bow|40" to {_t::*}
+    add "crossbow|60" to {_t::*}
+    add "shield|40" to {_t::*}
+    add "trident|1500" to {_t::*}
+    add "elytra|3000" to {_t::*}
+    add "arrow|2" to {_t::*}
+    add "spectral arrow|5" to {_t::*}
+    add "totem of undying|2000" to {_t::*}
+    add "golden apple|150" to {_t::*}
+    add "enchanted golden apple|2500" to {_t::*}
+    add "ender pearl|100" to {_t::*}
+    add "end crystal|400" to {_t::*}
+    add "tnt|40" to {_t::*}
+    add "firework rocket|10" to {_t::*}
+    # ---------- FARM ÜRÜNLERİ ----------
+    add "sugar cane|5" to {_t::*}
+    add "moss block|5" to {_t::*}
+    add "wheat|5" to {_t::*}
+    add "hay bale|45" to {_t::*}
+    add "carrot|4" to {_t::*}
+    add "potato|4" to {_t::*}
+    add "baked potato|6" to {_t::*}
+    add "beetroot|4" to {_t::*}
+    add "pumpkin|8" to {_t::*}
+    add "melon slice|2" to {_t::*}
+    add "sweet berries|3" to {_t::*}
+    add "glow berries|3" to {_t::*}
+    add "cocoa beans|4" to {_t::*}
+    add "cactus|4" to {_t::*}
+    add "bamboo|2" to {_t::*}
+    add "kelp|2" to {_t::*}
+    add "dried kelp|3" to {_t::*}
+    add "nether wart|8" to {_t::*}
+    add "brown mushroom|5" to {_t::*}
+    add "red mushroom|5" to {_t::*}
+    add "chorus fruit|8" to {_t::*}
+    add "wheat seeds|1" to {_t::*}
+    add "beetroot seeds|1" to {_t::*}
+    add "pumpkin seeds|1" to {_t::*}
+    add "melon seeds|1" to {_t::*}
+    # ---------- HAYVAN / MOB ÜRÜNLERİ ----------
+    add "egg|3" to {_t::*}
+    add "feather|4" to {_t::*}
+    add "leather|10" to {_t::*}
+    add "string|4" to {_t::*}
+    add "bone|5" to {_t::*}
+    add "gunpowder|15" to {_t::*}
+    add "spider eye|5" to {_t::*}
+    add "rotten flesh|1" to {_t::*}
+    add "slime ball|15" to {_t::*}
+    add "ink sac|5" to {_t::*}
+    add "blaze rod|40" to {_t::*}
+    add "ghast tear|150" to {_t::*}
+    add "phantom membrane|25" to {_t::*}
+    add "raw beef|6" to {_t::*}
+    add "steak|8" to {_t::*}
+    add "raw porkchop|6" to {_t::*}
+    add "cooked porkchop|8" to {_t::*}
+    add "raw chicken|5" to {_t::*}
+    add "cooked chicken|7" to {_t::*}
+    add "raw mutton|6" to {_t::*}
+    add "cooked mutton|8" to {_t::*}
+
+    # ---------- Tabloyu işle ----------
+    set {_n} to 0
+    loop {_t::*}:
+        delete {_it}
+        delete {_pr}
+        set {_p::*} to split loop-value at "|"
+        set {_it} to {_p::1} parsed as itemtype
+        set {_pr} to {_p::2} parsed as number
+        if {_it} is not set:
+            send "[SATIS] Taninmayan esya adi, tablodan atlandi: %{_p::1}%" to console
+        else if {_pr} is not set:
+            send "[SATIS] Gecersiz fiyat, atlandi: %{_p::1}%" to console
+        else:
+            add 1 to {_n}
+            set {sellfiyat::item::%{_n}%} to {_it}
+            set {sellfiyat::fiyat::%{_n}%} to {_pr}
+    send "[SATIS] %{_n}% esya fiyati yuklendi." to console
+
+# ==========================================================
+# 7. SATIŞ FONKSİYONLARI
+# ==========================================================
+
+# Bir eşyanın TANESİ kaç ₺? (0 = satılamaz). Hasarlı eşyalar satılamaz!
+function satisFiyat(i: itemtype) :: number:
+    if {_i} is air:
+        return 0
+    if damage of {_i} > 0:
+        return 0
+    loop {sellfiyat::item::*}:
+        if {_i} is loop-value:
+            return {sellfiyat::fiyat::%loop-index%}
+    return 0
+
+# Envanterdeki (0-35. slotlar, zırh ve sol el HARİÇ) satılabilir eşyaları hesaplar.
+# gercek = true ise satar ve slotları boşaltır. Toplam parayı döndürür.
+function envanterSat(p: player, gercek: boolean) :: number:
+    set {_toplam} to 0
+    loop 36 times:
+        set {_n} to loop-number - 1
+        set {_f} to satisFiyat(slot {_n} of {_p}'s inventory)
+        if {_f} > 0:
+            set {_a} to item amount of slot {_n} of {_p}'s inventory
+            add {_f} * {_a} to {_toplam}
+            if {_gercek} is true:
+                set slot {_n} of {_p}'s inventory to air
+    return {_toplam}
+
+# ==========================================================
+# 8. /SELL KOMUTU
+#    /sell            -> Satış menüsünü açar, eşyaları koyup menüyü kapat
+#    /sell el         -> Elindeki eşyayı satar
+#    /sell hepsi      -> Envanterdeki satılabilir eşyaların değerini gösterir
+#    /sell hepsi onay -> Hepsini satar
+# ==========================================================
+command /sell [<text>] [<text>]:
+    aliases: /sat
+    trigger:
+        if arg-1 is "el" or "hand":
+            set {_f} to satisFiyat(player's tool)
+            if {_f} <= 0:
+                send "{@prefix} &cElindeki eşya satılamaz! &7(Satılabilir değil ya da tam canlı değil)" to player
+                stop
+            set {_a} to item amount of player's tool
+            set {_toplam} to {_f} * {_a}
+            set player's tool to air
+            add {_toplam} to {para::%player%}
+            play sound "entity.experience_orb.pickup" to player
+            send "{@prefix} &a%{_a}% adet eşya satıldı! &7Kazanç: &6%{_toplam}% ₺" to player
+        else if arg-1 is "hepsi" or "all":
+            if arg-2 is "onay":
+                set {_toplam} to envanterSat(player, true)
+                if {_toplam} <= 0:
+                    send "{@prefix} &cEnvanterinde satılabilecek eşya yok!" to player
+                    stop
+                add {_toplam} to {para::%player%}
+                play sound "entity.player.levelup" to player
+                send "{@prefix} &aEnvanterindeki eşyalar satıldı! &7Kazanç: &6%{_toplam}% ₺" to player
+            else:
+                set {_toplam} to envanterSat(player, false)
+                if {_toplam} <= 0:
+                    send "{@prefix} &cEnvanterinde satılabilecek eşya yok!" to player
+                    stop
+                send "{@prefix} &7Envanterindeki satılabilir eşyaların değeri: &6%{_toplam}% ₺" to player
+                send "{@prefix} &7Hepsini satmak için: &e/sell hepsi onay" to player
+                send "{@prefix} &8(Zırhların ve sol elin satılmaz)" to player
+        else:
+            set {_inv} to chest inventory with 6 rows named "&8&lSatış Menüsü"
+            open {_inv} to player
+            set {tmp::sell::%player%} to {_inv}
+            send "{@prefix} &7Satmak istediğin eşyaları menüye koy ve menüyü &ckapat&7! Satılamayanlar sana geri verilir." to player
+
+on inventory close:
+    {tmp::sell::%player%} is set
+    event-inventory is {tmp::sell::%player%}
+    delete {tmp::sell::%player%}
+    set {_toplam} to 0
+    set {_adet} to 0
+    loop all items in event-inventory:
+        set {_f} to satisFiyat(loop-item)
+        if {_f} > 0:
+            set {_a} to item amount of loop-item
+            add {_f} * {_a} to {_toplam}
+            add {_a} to {_adet}
+        else:
+            give loop-item to player
+    clear event-inventory
+    if {_toplam} > 0:
+        add {_toplam} to {para::%player%}
+        play sound "entity.player.levelup" to player
+        send "{@prefix} &a%{_adet}% adet eşya satıldı! &7Kazanç: &6%{_toplam}% ₺" to player
+    else:
+        send "{@prefix} &cMenüde satılabilecek eşya yoktu, eşyaların iade edildi." to player
+
+# Çökme vs. durumunda eski kalmış menü kaydını temizle
+on join:
+    delete {tmp::sell::%player%}
+
+# ==========================================================
+# 9. ELDEKİ EŞYANIN SATIŞ DEĞERİ (ACTION BAR)
+# ==========================================================
+on tool change:
+    wait 1 tick
+    set {_f} to satisFiyat(player's tool)
+    if {_f} > 0:
+        set {_a} to item amount of player's tool
+        send action bar "&eSatış Değeri: &6%{_f}% ₺ &7(x%{_a}% = &6%{_f} * {_a}% ₺&7)" to player

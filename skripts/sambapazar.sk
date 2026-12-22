@@ -1,0 +1,367 @@
+# ==========================================
+# 1. AH (OYUNCU PAZARI) LİSTESİ - /ah
+# ==========================================
+command /ah:
+    trigger:
+        set {ah_sayfa::%player%} to 1
+        execute player command "/ah_menu_ac"
+
+command /ah_menu_ac:
+    trigger:
+        set {_sayfa} to {ah_sayfa::%player%}
+        if {_sayfa} is not set:
+            set {_sayfa} to 1
+            
+        set {_gui} to chest inventory with 6 rows named "&6&lOyuncu Pazarı &8(&7S: %{_sayfa}%&8)"
+        set {_slot} to 0
+        delete {pazar_slot::%player%::*}
+        
+        # Alt satırı (45-53) kilitliyoruz (Siyah Cam)
+        loop integers from 45 to 53:
+            set slot loop-value of {_gui} to black stained glass pane named " "
+        
+        # Sayfa Hesaplamaları
+        set {_baslangic} to ({_sayfa} - 1) * 45
+        set {_index} to 0
+        set {_toplam} to size of {ah_aktif_idler::*}
+        
+        loop {ah_aktif_idler::*}:
+            add 1 to {_index}
+            if {_index} > {_baslangic}:
+                if {_slot} < 45:
+                    set {_id} to loop-value
+                    set {_esya} to {ah_esya::%{_id}%}
+                    set {_fiyat} to {ah_fiyat::%{_id}%}
+                    set {_satici} to {ah_satici::%{_id}%}
+                    
+                    set {_gosterim} to {_esya}
+                    add "&8&m------------------" to lore of {_gosterim}
+                    add "&7Satıcı: &e%{_satici}%" to lore of {_gosterim}
+                    add "&7Fiyat: &6%{_fiyat}% ₺" to lore of {_gosterim}
+                    
+                    if {_satici} is player:
+                        add "&c[Kaldırmak İçin Tıkla]" to lore of {_gosterim}
+                    else:
+                        add "&a[Satın Almak İçin Tıkla]" to lore of {_gosterim}
+                        
+                    set slot {_slot} of {_gui} to {_gosterim}
+                    set {pazar_slot::%player%::%{_slot}%} to {_id}
+                    add 1 to {_slot}
+                    
+        # Menü Butonları (Geri, Yenile, İleri)
+        if {_sayfa} > 1:
+            set slot 45 of {_gui} to paper named "&c⬅ &lÖnceki Sayfa"
+        set slot 49 of {_gui} to quartz named "&e&lYenile (Refresh)"
+        if {_toplam} > {_sayfa} * 45:
+            set slot 53 of {_gui} to paper named "&a&lSonraki Sayfa &a➡"
+            
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory contains "&6&lOyuncu Pazarı":
+        cancel event
+        
+        # Alt Satır Tıklamaları (Sayfa Atlatma ve Yenileme)
+        if index of event-slot is 45:
+            if {ah_sayfa::%player%} > 1:
+                remove 1 from {ah_sayfa::%player%}
+                execute player command "/ah_menu_ac"
+            stop
+        else if index of event-slot is 53:
+            set {_sayfa} to {ah_sayfa::%player%}
+            set {_toplam} to size of {ah_aktif_idler::*}
+            if {_toplam} > {_sayfa} * 45:
+                add 1 to {ah_sayfa::%player%}
+                execute player command "/ah_menu_ac"
+            stop
+        else if index of event-slot is 49:
+            execute player command "/ah_menu_ac"
+            stop
+        else if index of event-slot is between 45 and 53:
+            stop # Siyah camlara veya boşluklara tıklanırsa hiçbir şey yapma
+            
+        # Normal Eşya Satın Alma/İptal İşlemleri
+        set {_id} to {pazar_slot::%player%::%index of event-slot%}
+        if {_id} is set:
+            # KENDİ EŞYASINI İPTAL ETME
+            if {ah_satici::%{_id}%} is player:
+                give {ah_esya::%{_id}%} to player
+                remove {_id} from {ah_aktif_idler::*}
+                delete {ah_esya::%{_id}%}
+                delete {ah_fiyat::%{_id}%}
+                delete {ah_satici::%{_id}%}
+                send "&cEşyanı satıştan kaldırdın ve geri aldın!" to player
+                execute player command "/ah_menu_ac"
+            # BAŞKASININ EŞYASINI SATIN ALMA
+            else:
+                set {_fiyat} to {ah_fiyat::%{_id}%}
+                set {_satici} to {ah_satici::%{_id}%}
+                if {para::%player%} >= {_fiyat}:
+                    remove {_fiyat} from {para::%player%}
+                    add {_fiyat} to {para::%{_satici}%}
+                    give {ah_esya::%{_id}%} to player
+                    remove {_id} from {ah_aktif_idler::*}
+                    send "&aEşyayı &6%{_fiyat}% ₺ &akarşılığında başarıyla satın aldın!" to player
+                    if {_satici} is online:
+                        send "&aAH'deki bir eşyan &e%player% &atarafından &6%{_fiyat}% ₺'ye &asatıldı!" to {_satici}
+                    execute player command "/ah_menu_ac"
+                else:
+                    send "&cYeterli paran yok!" to player
+
+# ==========================================
+# 2. AH'YE EŞYA KOYMA - /ahk
+# ==========================================
+command /ahk:
+    trigger:
+        set {_sayac} to 0
+        loop {ah_aktif_idler::*}:
+            if {ah_satici::%loop-value%} is player:
+                add 1 to {_sayac}
+        
+        if {_sayac} >= 10:
+            send "&cAynı anda en fazla 10 eşya satışa koyabilirsin!" to player
+            stop
+            
+        set {_gui} to chest inventory with 1 row named "&8&lAH Satış Menüsü"
+        open {_gui} to player
+        send "&eSatmak istediğin eşyayı menüye koy ve ESC ile kapat." to player
+
+on inventory close:
+    if name of event-inventory is "&8&lAH Satış Menüsü":
+        set {_item} to slot 0 of event-inventory
+        if {_item} is not air:
+            set slot 0 of event-inventory to air
+            set {ah_bekleyen_esya::%player%} to {_item}
+            set {ah_bekliyor::%player%} to true
+            send "&aEşya algılandı! &eŞimdi sohbete satış fiyatını yaz. &7(Örn: 500, 10k, 2.5m)" to player
+            send "&cİptal etmek için 'iptal' yaz." to player
+
+# ==========================================
+# 3. SİPARİŞ (ORDER) LİSTESİ - /order
+# ==========================================
+command /order:
+    trigger:
+        set {order_sayfa::%player%} to 1
+        execute player command "/order_menu_ac"
+
+command /order_menu_ac:
+    trigger:
+        set {_sayfa} to {order_sayfa::%player%}
+        if {_sayfa} is not set:
+            set {_sayfa} to 1
+            
+        set {_gui} to chest inventory with 6 rows named "&9&lSiparişler &8(&7S: %{_sayfa}%&8)"
+        set {_slot} to 0
+        delete {order_slot::%player%::*}
+        
+        loop integers from 45 to 53:
+            set slot loop-value of {_gui} to black stained glass pane named " "
+            
+        set {_baslangic} to ({_sayfa} - 1) * 45
+        set {_index} to 0
+        set {_toplam} to size of {order_aktif_idler::*}
+        
+        loop {order_aktif_idler::*}:
+            add 1 to {_index}
+            if {_index} > {_baslangic}:
+                if {_slot} < 45:
+                    set {_id} to loop-value
+                    set {_esya} to {order_esya::%{_id}%}
+                    set {_fiyat} to {order_fiyat::%{_id}%}
+                    set {_alici} to {order_alici::%{_id}%}
+                    
+                    set {_gosterim} to {_esya}
+                    add "&8&m------------------" to lore of {_gosterim}
+                    add "&7Sipariş Veren: &e%{_alici}%" to lore of {_gosterim}
+                    add "&7Tane Başı Ödeyeceği: &6%{_fiyat}% ₺" to lore of {_gosterim}
+                    
+                    if {_alici} is player:
+                        add "&c[Siparişi İptal Etmek İçin Tıkla]" to lore of {_gosterim}
+                    else:
+                        add "&a[Elindekini Satmak İçin Tıkla]" to lore of {_gosterim}
+                        
+                    set slot {_slot} of {_gui} to {_gosterim}
+                    set {order_slot::%player%::%{_slot}%} to {_id}
+                    add 1 to {_slot}
+                    
+        if {_sayfa} > 1:
+            set slot 45 of {_gui} to paper named "&c⬅ &lÖnceki Sayfa"
+        set slot 49 of {_gui} to quartz named "&e&lYenile (Refresh)"
+        if {_toplam} > {_sayfa} * 45:
+            set slot 53 of {_gui} to paper named "&a&lSonraki Sayfa &a➡"
+            
+        open {_gui} to player
+
+on inventory click:
+    if name of event-inventory contains "&9&lSiparişler":
+        cancel event
+        
+        if index of event-slot is 45:
+            if {order_sayfa::%player%} > 1:
+                remove 1 from {order_sayfa::%player%}
+                execute player command "/order_menu_ac"
+            stop
+        else if index of event-slot is 53:
+            set {_sayfa} to {order_sayfa::%player%}
+            set {_toplam} to size of {order_aktif_idler::*}
+            if {_toplam} > {_sayfa} * 45:
+                add 1 to {order_sayfa::%player%}
+                execute player command "/order_menu_ac"
+            stop
+        else if index of event-slot is 49:
+            execute player command "/order_menu_ac"
+            stop
+        else if index of event-slot is between 45 and 53:
+            stop
+            
+        set {_id} to {order_slot::%player%::%index of event-slot%}
+        if {_id} is set:
+            # KENDİ SİPARİŞİNİ İPTAL ETME
+            if {order_alici::%{_id}%} is player:
+                remove {_id} from {order_aktif_idler::*}
+                delete {order_esya::%{_id}%}
+                delete {order_fiyat::%{_id}%}
+                delete {order_alici::%{_id}%}
+                send "&cSiparişini listeden kaldırdın!" to player
+                execute player command "/order_menu_ac"
+            # BAŞKASININ SİPARİŞİNE EŞYA SATMA
+            else:
+                set {_fiyat} to {order_fiyat::%{_id}%}
+                set {_alici} to {order_alici::%{_id}%}
+                set {_istenen_esya} to {order_esya::%{_id}%}
+                
+                if player's inventory contains 1 of {_istenen_esya}:
+                    if {para::%{_alici}%} >= {_fiyat}:
+                        remove 1 of {_istenen_esya} from player's inventory
+                        add {_istenen_esya} to {kargo::%{_alici}%::*}
+                        
+                        remove {_fiyat} from {para::%{_alici}%}
+                        add {_fiyat} to {para::%player%}
+                        
+                        send "&aEşyayı başarıyla &6%{_fiyat}% ₺'ye &asattın!" to player
+                        if {_alici} is online:
+                            send "&aBiri siparişini karşıladı! &6-%{_fiyat}% ₺ &8| &eAlmak için: &b/kargo" to {_alici}
+                        execute player command "/order_menu_ac"
+                    else:
+                        send "&cAlıcının parası bitmiş! Sipariş şu an karşılanamıyor." to player
+                else:
+                    send "&cEnvanterinde bu eşyadan yok!" to player
+
+# ==========================================
+# 4. SİPARİŞ KOYMA - /orderk
+# ==========================================
+command /orderk:
+    trigger:
+        set {_gui} to chest inventory with 1 row named "&8&lSipariş Edilecek Eşya"
+        open {_gui} to player
+        send "&eSatın almak istediğin eşyadan 1 adet koy ve ESC ile kapat. (Eşya geri verilecek)" to player
+
+on inventory close:
+    if name of event-inventory is "&8&lSipariş Edilecek Eşya":
+        set {_item} to slot 0 of event-inventory
+        if {_item} is not air:
+            set slot 0 of event-inventory to air
+            give {_item} to player
+            
+            set {_tur} to 1 of {_item}
+            set {order_bekleyen_esya::%player%} to {_tur}
+            set {order_bekliyor::%player%} to true
+            send "&aEşya türü algılandı! &eŞimdi sohbete 1 tanesi için vereceğin parayı yaz. &7(Örn: 10, 1k)" to player
+            send "&cİptal etmek için 'iptal' yaz." to player
+
+# ==========================================
+# 5. KARGO SİSTEMİ (Çevrimdışı Sipariş Teslimatı)
+# ==========================================
+command /kargo:
+    trigger:
+        set {_gui} to chest inventory with 3 rows named "&d&lGelen Kargolar"
+        set {_slot} to 0
+        loop {kargo::%player%::*}:
+            set slot {_slot} of {_gui} to loop-value
+            add 1 to {_slot}
+        open {_gui} to player
+
+on inventory close:
+    if name of event-inventory is "&d&lGelen Kargolar":
+        delete {kargo::%player%::*}
+        loop 27 times:
+            set {_item} to slot loop-number - 1 of event-inventory
+            if {_item} is not air:
+                add {_item} to {kargo::%player%::*}
+
+# ==========================================
+# 6. SOHBET DİNLEYİCİSİ (k ve m hesaplama)
+# ==========================================
+on chat:
+    if {ah_bekliyor::%player%} is true:
+        cancel event
+        if message is "iptal":
+            give {ah_bekleyen_esya::%player%} to player
+            delete {ah_bekleyen_esya::%player%}
+            delete {ah_bekliyor::%player%}
+            send "&cİşlem iptal edildi, eşyan geri verildi." to player
+            stop
+            
+        set {_str} to message
+        set {_carp} to 1
+        if {_str} contains "k" or "K":
+            replace all "k" and "K" with "" in {_str}
+            set {_carp} to 1000
+        if {_str} contains "m" or "M":
+            replace all "m" and "M" with "" in {_str}
+            set {_carp} to 1000000
+            
+        set {_fiyat} to {_str} parsed as number
+        if {_fiyat} is not set:
+            send "&cGeçerli bir sayı girmedin! Lütfen tekrar yaz veya 'iptal' de." to player
+            stop
+            
+        set {_fiyat} to {_fiyat} * {_carp}
+        
+        add 1 to {ah_son_id}
+        set {_id} to {ah_son_id}
+        
+        set {ah_esya::%{_id}%} to {ah_bekleyen_esya::%player%}
+        set {ah_fiyat::%{_id}%} to {_fiyat}
+        set {ah_satici::%{_id}%} to player
+        add {_id} to {ah_aktif_idler::*}
+        
+        delete {ah_bekleyen_esya::%player%}
+        delete {ah_bekliyor::%player%}
+        send "&aEşyan &6%{_fiyat}% ₺ &afiyatla AH'ye eklendi!" to player
+        
+    else if {order_bekliyor::%player%} is true:
+        cancel event
+        if message is "iptal":
+            delete {order_bekleyen_esya::%player%}
+            delete {order_bekliyor::%player%}
+            send "&cİşlem iptal edildi." to player
+            stop
+            
+        set {_str} to message
+        set {_carp} to 1
+        if {_str} contains "k" or "K":
+            replace all "k" and "K" with "" in {_str}
+            set {_carp} to 1000
+        if {_str} contains "m" or "M":
+            replace all "m" and "M" with "" in {_str}
+            set {_carp} to 1000000
+            
+        set {_fiyat} to {_str} parsed as number
+        if {_fiyat} is not set:
+            send "&cGeçerli bir sayı girmedin! Lütfen tekrar yaz veya 'iptal' de." to player
+            stop
+            
+        set {_fiyat} to {_fiyat} * {_carp}
+        
+        add 1 to {order_son_id}
+        set {_id} to {order_son_id}
+        
+        set {order_esya::%{_id}%} to {order_bekleyen_esya::%player%}
+        set {order_fiyat::%{_id}%} to {_fiyat}
+        set {order_alici::%{_id}%} to player
+        add {_id} to {order_aktif_idler::*}
+        
+        delete {order_bekleyen_esya::%player%}
+        delete {order_bekliyor::%player%}
+        send "&aSiparişin eklendi! İnsanlar sana sattıkça &6%{_fiyat}% ₺ &aödeyeceksin." to player

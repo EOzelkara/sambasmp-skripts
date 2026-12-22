@@ -1,0 +1,348 @@
+# ==========================================================
+#  SAMBASMP - KİŞİSEL AYARLAR SİSTEMİ (v2)
+#  Gereksinim: Skript 2.7+ ve Paper tabanlı sunucu
+# ==========================================================
+
+options:
+    prefix: &6&lSAMBASMP &8»
+    afk_para: 30
+    normal_gorus: 8
+    ileri_gorus: 32
+    tpa_sure: 60
+    tpa_bekleme: 10
+    isinlanma_bekleme: 3
+
+on load:
+    delete {tmp::*}
+
+# ==========================================================
+# 1. YARDIMCI FONKSİYONLAR
+# ==========================================================
+
+# Ayar açık mı? Veri yapısı: {ayar::<isim>::<oyuncu>}
+function ayarAcikMi(p: player, ad: text) :: boolean:
+    if {ayar::%{_ad}%::%{_p}%} is true:
+        return true
+    return false
+
+# Menüdeki boya (yeşil = açık, kırmızı = kapalı) eşyasını üretir
+function ayarItem(acik: boolean, ad: text, durum_acik: text, durum_kapali: text, aciklama: text, aciklama2: text = "") :: itemtype:
+    if {_acik} is true:
+        set {_i} to lime dye named "&a%{_ad}% &7(%{_durum_acik}%)"
+    else:
+        set {_i} to red dye named "&c%{_ad}% &7(%{_durum_kapali}%)"
+    set {_l::*} to "&7%{_aciklama}%"
+    if {_aciklama2} is not "":
+        add "&7%{_aciklama2}%" to {_l::*}
+    add "" to {_l::*}
+    add "&eDeğiştirmek için tıkla!" to {_l::*}
+    set lore of {_i} to {_l::*}
+    return {_i}
+
+# Menünün içindeki ayar eşyalarını günceller (menüyü kapatıp açmadan!)
+function ayarMenuYenile(inv: inventory, p: player):
+    set slot 10 of {_inv} to ayarItem(ayarAcikMi({_p}, "gece"), "Gece Görüşü", "Açık", "Kapalı", "Karanlıkta bile her yeri aydınlık görürsün.")
+    set slot 11 of {_inv} to ayarItem(ayarAcikMi({_p}, "fps"), "FPS Boost", "Açık", "Kapalı", "Etrafındaki tüm oyuncuları gizleyerek", "FPS değerini artırır.")
+    set slot 12 of {_inv} to ayarItem(ayarAcikMi({_p}, "sohbet"), "Sohbet Gizleme", "Açık", "Kapalı", "Diğer oyuncuların yazılarını görmezsin.")
+    set slot 13 of {_inv} to ayarItem(ayarAcikMi({_p}, "tpa"), "TPA Engelleme", "Açık", "Kapalı", "Açıkken kimse sana ışınlanma isteği atamaz.")
+    set slot 14 of {_inv} to ayarItem(ayarAcikMi({_p}, "afk"), "AFK Modu", "Açık", "Kapalı", "Kıpırdayamazsın ve etrafa bakamazsın.", "Dakikada {@afk_para} ₺ kazanırsın!")
+    set slot 15 of {_inv} to ayarItem(ayarAcikMi({_p}, "gorus"), "İleri Görüş", "Açık", "Kapalı", "Görüş mesafeni {@ileri_gorus} chunk yapar.", "Kapalıyken {@normal_gorus} chunk.")
+    set slot 16 of {_inv} to ayarItem(ayarAcikMi({_p}, "para"), "Para Göstergesi", "Açık", "Kapalı", "Paranı ekranında canlı olarak gösterir.")
+
+# Menüyü açar
+function ayarMenuAc(p: player):
+    set {_inv} to chest inventory with 3 rows named "&8&lKişisel Ayarlar"
+    loop 27 times:
+        set slot (loop-number - 1) of {_inv} to gray stained glass pane named " "
+    set slot 18 of {_inv} to tnt named "&c&lAyarları Sıfırla" with lore "&7Tüm ayarlarını varsayılana döndürür."
+    set slot 22 of {_inv} to barrier named "&c&lKapat"
+    ayarMenuYenile({_inv}, {_p})
+    open {_inv} to {_p}
+    set {tmp::menu::%{_p}%} to true
+    play sound "block.chest.open" to {_p}
+
+# Bir ayarın gerçek etkisini uygular (sessiz = true ise mesaj göndermez)
+function ayarUygula(p: player, ad: text, sessiz: boolean = false):
+    set {_a} to ayarAcikMi({_p}, {_ad})
+    if {_ad} is "gece":
+        if {_a} is true:
+            apply potion of night vision of tier 1 to {_p} for 100 days
+            set {_m} to "{@prefix} &aGece görüşü açıldı!"
+        else:
+            remove night vision from {_p}
+            set {_m} to "{@prefix} &cGece görüşü kapatıldı!"
+    else if {_ad} is "fps":
+        if {_a} is true:
+            hide all players from {_p}
+            set {_m} to "{@prefix} &aFPS Boost açıldı! Oyuncular gizlendi."
+        else:
+            reveal all players to {_p}
+            set {_m} to "{@prefix} &cFPS Boost kapatıldı, oyuncular tekrar görünür."
+    else if {_ad} is "sohbet":
+        if {_a} is true:
+            set {_m} to "{@prefix} &cSohbet gizlendi! Kendi mesajların hariç kimseyi görmeyeceksin."
+        else:
+            set {_m} to "{@prefix} &aArtık sohbeti görebilirsin!"
+    else if {_ad} is "tpa":
+        if {_a} is true:
+            set {_m} to "{@prefix} &cTPA istekleri sana kapatıldı!"
+        else:
+            set {_m} to "{@prefix} &aArtık TPA istekleri alabilirsin!"
+    else if {_ad} is "afk":
+        if {_a} is true:
+            set {_m} to "{@prefix} &aAFK Moduna girdin! Dakikada &6{@afk_para} ₺ &akazanacaksın."
+        else:
+            set {_m} to "{@prefix} &cAFK Modundan çıktın, artık özgürsün."
+    else if {_ad} is "gorus":
+        if {_a} is true:
+            set view distance of {_p} to {@ileri_gorus}
+            set {_m} to "{@prefix} &aGörüş mesafesi &e{@ileri_gorus} chunk &aoldu!"
+        else:
+            set view distance of {_p} to {@normal_gorus}
+            set {_m} to "{@prefix} &cGörüş mesafesi normale ({@normal_gorus} chunk) döndü."
+    else if {_ad} is "para":
+        if {_a} is true:
+            set {_m} to "{@prefix} &aPara göstergesi açıldı!"
+        else:
+            set {_m} to "{@prefix} &cPara göstergesi kapatıldı."
+    if {_sessiz} is not true:
+        if {_m} is set:
+            send "%{_m}%" to {_p}
+
+# Ayarı aç/kapat
+function ayarToggle(p: player, ad: text):
+    if ayarAcikMi({_p}, {_ad}) is true:
+        set {ayar::%{_ad}%::%{_p}%} to false
+    else:
+        set {ayar::%{_ad}%::%{_p}%} to true
+    ayarUygula({_p}, {_ad})
+
+# Tüm ayarları sıfırla
+function ayarSifirla(p: player):
+    set {_liste::*} to "gece", "fps", "sohbet", "tpa", "afk", "gorus" and "para"
+    loop {_liste::*}:
+        delete {ayar::%loop-value%::%{_p}%}
+        ayarUygula({_p}, loop-value, true)
+    send "{@prefix} &eTüm ayarların varsayılana döndürüldü." to {_p}
+
+# ==========================================================
+# 2. /AYARLAR KOMUTU VE MENÜ TIKLAMALARI
+# ==========================================
+command /ayarlar:
+    aliases: /ayar, /settings
+    trigger:
+        ayarMenuAc(player)
+
+on inventory click:
+    {tmp::menu::%player%} is true
+    cancel event
+    # Sadece menünün kendi slotlarına tıklanınca devam et (shift-click vb. engellenir)
+    event-inventory is player's current inventory
+    set {_s} to index of event-slot
+    if {_s} is 10:
+        ayarToggle(player, "gece")
+    else if {_s} is 11:
+        ayarToggle(player, "fps")
+    else if {_s} is 12:
+        ayarToggle(player, "sohbet")
+    else if {_s} is 13:
+        ayarToggle(player, "tpa")
+    else if {_s} is 14:
+        ayarToggle(player, "afk")
+    else if {_s} is 15:
+        ayarToggle(player, "gorus")
+    else if {_s} is 16:
+        ayarToggle(player, "para")
+    else if {_s} is 18:
+        ayarSifirla(player)
+    else if {_s} is 22:
+        close player's inventory
+        stop
+    else:
+        stop
+    play sound "ui.button.click" to player
+    ayarMenuYenile(player's current inventory, player)
+
+on inventory drag:
+    {tmp::menu::%player%} is true
+    cancel event
+
+on inventory close:
+    delete {tmp::menu::%player%}
+
+# ==========================================================
+# 3. GİRİŞ / ÖLÜM / ÇIKIŞ: AYARLAR KAYBOLMASIN
+# ==========================================================
+on join:
+    wait 1 second
+    if player is not online:
+        stop
+    # Efektler, görüş ve gizleme çıkışta sıfırlandığı için tekrar uygula
+    loop "gece", "fps" and "gorus":
+        if ayarAcikMi(player, loop-value) is true:
+            ayarUygula(player, loop-value, true)
+    # FPS Boost açık olanlardan yeni gelen oyuncuyu da gizle
+    loop all players:
+        if ayarAcikMi(loop-player, "fps") is true:
+            hide player from loop-player
+    if ayarAcikMi(player, "afk") is true:
+        send "{@prefix} &eHâlâ AFK Modundasın! Çıkmak için &6/ayarlar &emenüsünü kullan." to player
+
+on respawn:
+    wait 1 tick
+    if ayarAcikMi(player, "gece") is true:
+        ayarUygula(player, "gece", true)
+
+on quit:
+    delete {tmp::menu::%player%}
+    delete {tmp::tpa::%player%}
+    delete {tmp::tpa_zaman::%player%}
+
+# ==========================================================
+# 4. AFK MODU (koruma + para sistemi)
+# ==========================================================
+on player move:
+    ayarAcikMi(player, "afk") is true
+    cancel event
+
+on damage of player:
+    ayarAcikMi(victim, "afk") is true
+    cancel event
+
+on damage:
+    attacker is a player
+    ayarAcikMi(attacker, "afk") is true
+    cancel event
+
+on break:
+    ayarAcikMi(player, "afk") is true
+    cancel event
+
+on place:
+    ayarAcikMi(player, "afk") is true
+    cancel event
+
+on drop:
+    ayarAcikMi(player, "afk") is true
+    cancel event
+
+on click:
+    ayarAcikMi(player, "afk") is true
+    cancel event
+
+every 1 minute:
+    loop all players:
+        if ayarAcikMi(loop-player, "afk") is true:
+            add {@afk_para} to {para::%loop-player%}
+            send action bar "&a[AFK MODU] &6+{@afk_para} ₺ &akazandın!" to loop-player
+
+# ==========================================================
+# 5. PARA GÖSTERGESİ (ayarlardan açılırsa)
+# ==========================================================
+every 1 second:
+    loop all players:
+        if ayarAcikMi(loop-player, "para") is true:
+            if ayarAcikMi(loop-player, "afk") is not true:
+                set {_para} to {para::%loop-player%}
+                if {_para} is not set:
+                    set {_para} to 0
+                send action bar "&6Paran: &e%{_para}% ₺" to loop-player
+
+# ==========================================================
+# 6. SOHBET SİSTEMİ (Gizleme uyumlu)
+# ==========================================================
+on chat:
+    cancel event
+    if {ozel_rank::%player%} is set:
+        set {_rank} to {ozel_rank::%player%}
+    else:
+        set {_rank} to "&7Normal"
+    set {_mesaj} to "%{_rank}% &8| &f%player% &8» &7%message%"
+    loop all players:
+        # Sohbeti gizlemiş olanlar da kendi yazdığını görür
+        if ayarAcikMi(loop-player, "sohbet") is not true or loop-player is player:
+            send "%{_mesaj}%" to loop-player
+    send "%{_mesaj}%" to console
+
+# ==========================================================
+# 7. TPA SİSTEMİ (/tpa, /tpakabul, /tpared, /tpiptal)
+# ==========================================================
+command /tpa [<player>]:
+    trigger:
+        if arg-1 is not set:
+            send "{@prefix} &cKullanım: &e/tpa <oyuncu adı>" to player
+            stop
+        if arg-1 is player:
+            send "{@prefix} &cKendine ışınlanma isteği gönderemezsin!" to player
+            stop
+        if ayarAcikMi(player, "afk") is true:
+            send "{@prefix} &cAFK Modundayken ışınlanma isteği gönderemezsin!" to player
+            stop
+        if ayarAcikMi(arg-1, "tpa") is true:
+            send "{@prefix} &cBu oyuncu ayarlardan TPA isteklerini kapatmış!" to player
+            stop
+        if {tmp::tpa_bekleme::%player%} is set:
+            if difference between {tmp::tpa_bekleme::%player%} and now is less than {@tpa_bekleme} seconds:
+                send "{@prefix} &cLütfen yeni bir istek göndermeden önce biraz bekle!" to player
+                stop
+        set {tmp::tpa::%arg-1%} to player
+        set {tmp::tpa_zaman::%arg-1%} to now
+        set {tmp::tpa_hedef::%player%} to arg-1
+        set {tmp::tpa_bekleme::%player%} to now
+        send "{@prefix} &a%arg-1% &7adlı oyuncuya ışınlanma isteği gönderildi. &8(%{@tpa_sure}% sn geçerli)" to player
+        send "{@prefix} &e%player% &7sana ışınlanmak istiyor!" to arg-1
+        send formatted "<tooltip:&aTıkla ve Kabul Et><command:/tpakabul>&a&l[KABUL ET]<reset> &8| <tooltip:&cTıkla ve Reddet><command:/tpared>&c&l[REDDET]<reset>" to arg-1
+        play sound "entity.experience_orb.pickup" to arg-1
+
+command /tpakabul:
+    trigger:
+        if {tmp::tpa::%player%} is not set:
+            send "{@prefix} &cBekleyen bir ışınlanma isteğin yok!" to player
+            stop
+        set {_g} to {tmp::tpa::%player%}
+        set {_z} to {tmp::tpa_zaman::%player%}
+        delete {tmp::tpa::%player%}
+        delete {tmp::tpa_zaman::%player%}
+        if difference between {_z} and now is greater than {@tpa_sure} seconds:
+            send "{@prefix} &cBu isteğin süresi dolmuş!" to player
+            stop
+        if {_g} is not online:
+            send "{@prefix} &cİsteği gönderen oyuncu artık çevrimdışı!" to player
+            stop
+        if ayarAcikMi({_g}, "afk") is true:
+            send "{@prefix} &cİsteği gönderen oyuncu AFK Modunda!" to player
+            stop
+        send "{@prefix} &aİstek kabul edildi!" to player
+        send "{@prefix} &a%player% &7isteğini kabul etti! &e{@isinlanma_bekleme} saniye &7içinde ışınlanacaksın..." to {_g}
+        wait {@isinlanma_bekleme} seconds
+        if {_g} is online:
+            if player is online:
+                teleport {_g} to player
+                play sound "entity.enderman.teleport" to {_g}
+                send "{@prefix} &aIşınlandın!" to {_g}
+
+command /tpared:
+    trigger:
+        if {tmp::tpa::%player%} is not set:
+            send "{@prefix} &cBekleyen bir ışınlanma isteğin yok!" to player
+            stop
+        set {_g} to {tmp::tpa::%player%}
+        delete {tmp::tpa::%player%}
+        delete {tmp::tpa_zaman::%player%}
+        send "{@prefix} &cIşınlanma isteğini reddettin." to player
+        if {_g} is online:
+            send "{@prefix} &c%player% ışınlanma isteğini reddetti." to {_g}
+
+command /tpiptal:
+    trigger:
+        set {_h} to {tmp::tpa_hedef::%player%}
+        if {_h} is not set:
+            send "{@prefix} &cİptal edilecek bir isteğin yok!" to player
+            stop
+        delete {tmp::tpa_hedef::%player%}
+        if {tmp::tpa::%{_h}%} is player:
+            delete {tmp::tpa::%{_h}%}
+            delete {tmp::tpa_zaman::%{_h}%}
+            send "{@prefix} &eIşınlanma isteğin iptal edildi." to player
+        else:
+            send "{@prefix} &cİptal edilecek bir isteğin yok!" to player

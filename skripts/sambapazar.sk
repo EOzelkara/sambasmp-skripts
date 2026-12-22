@@ -317,6 +317,10 @@ on chat:
             stop
             
         set {_fiyat} to {_fiyat} * {_carp}
+        # Eksi veya çok büyük fiyat para üretmeye yol açar
+        if {_fiyat} is not between 1 and 1000000000:
+            send "&cFiyat 1 ile 1000000000 arasında olmalı! Lütfen tekrar yaz veya 'iptal' de." to player
+            stop
         
         add 1 to {ah_son_id}
         set {_id} to {ah_son_id}
@@ -353,6 +357,10 @@ on chat:
             stop
             
         set {_fiyat} to {_fiyat} * {_carp}
+        # Eksi veya çok büyük fiyat para üretmeye yol açar
+        if {_fiyat} is not between 1 and 1000000000:
+            send "&cFiyat 1 ile 1000000000 arasında olmalı! Lütfen tekrar yaz veya 'iptal' de." to player
+            stop
         
         add 1 to {order_son_id}
         set {_id} to {order_son_id}

@@ -1022,7 +1022,8 @@ command /sambacoin [<text>] [<offline player>] [<integer>]:
 on command "tpa":
     if player has permission "{@yetki}":
         stop
-    set {_hedef} to arguments parsed as player
+    set {_ad} to "%arguments%"
+    set {_hedef} to {_ad} parsed as player
     if {_hedef} is not set:
         stop
     if {_hedef} is player:
@@ -1053,14 +1054,16 @@ command /zenginisec:
 # ---------- En zengin 5 oyuncu ----------
 command /zenginler:
     trigger:
-        set {_k::*} to {para::*}
+        # Kopyalarken oyuncu adları (indisler) korunmalı
+        loop {para::*}:
+            set {_k::%loop-index%} to loop-value
         send "&8&m------ &6&lEN ZENGİN 5 OYUNCU &8&m------" to sender
         loop 5 times:
             set {_max} to 0
             set {_kim} to ""
             loop {_k::*}:
-                if loop-value > {_max}:
-                    set {_max} to loop-value
+                if loop-value-2 > {_max}:
+                    set {_max} to loop-value-2
                     set {_kim} to loop-index
             if {_kim} is "":
                 exit loop

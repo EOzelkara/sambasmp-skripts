@@ -289,6 +289,10 @@ on inventory click:
             set {_dugme} to 26
             set {_digerDugme} to 18
         set {_yer} to index of event-slot
+        # Menünün dışına tıklama
+        if {_yer} is not set:
+            cancel event
+            stop
         
         # Kendi slotundaki değişiklik iki onayı da sıfırlar
         if {_benim::*} contains {_yer}:

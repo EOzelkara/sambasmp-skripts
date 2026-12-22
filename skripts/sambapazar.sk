@@ -292,17 +292,21 @@ command /kargo:
     trigger:
         set {_gui} to chest inventory with 3 rows named "&d&lGelen Kargolar"
         set {_slot} to 0
+        # Yalnızca ilk 27 eşya menüye taşınır, kalanı kargoda bekler
         loop {kargo::%player%::*}:
-            set slot {_slot} of {_gui} to loop-value
-            add 1 to {_slot}
+            if {_slot} < 27:
+                set slot {_slot} of {_gui} to loop-value
+                delete {kargo::%player%::%loop-index%}
+                add 1 to {_slot}
         open {_gui} to player
 
 on inventory close:
     if name of event-inventory is "&d&lGelen Kargolar":
-        delete {kargo::%player%::*}
+        # Alınmayan eşyalar listeye geri eklenir, listede bekleyenler silinmez
         loop 27 times:
             set {_item} to slot loop-number - 1 of event-inventory
             if {_item} is not air:
+                set slot loop-number - 1 of event-inventory to air
                 add {_item} to {kargo::%player%::*}
 
 # ==========================================

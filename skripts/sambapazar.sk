@@ -48,6 +48,9 @@ command /ah_menu_ac:
                     set {pazar_slot::%player%::%{_slot}%} to {_id}
                     add 1 to {_slot}
                     
+        if {_toplam} is 0:
+            set slot 22 of {_gui} to barrier named "&7Satışta eşya yok" with lore "&7Eşya satmak için: &e/ahk"
+            
         # Menü Butonları (Geri, Yenile, İleri)
         if {_sayfa} > 1:
             set slot 45 of {_gui} to paper named "&c⬅ &lÖnceki Sayfa"
@@ -200,6 +203,9 @@ command /order_menu_ac:
                     set {order_slot::%player%::%{_slot}%} to {_id}
                     add 1 to {_slot}
                     
+        if {_toplam} is 0:
+            set slot 22 of {_gui} to barrier named "&7Açık sipariş yok" with lore "&7Sipariş vermek için: &e/orderk"
+            
         if {_sayfa} > 1:
             set slot 45 of {_gui} to paper named "&c⬅ &lÖnceki Sayfa"
         set slot 49 of {_gui} to quartz named "&e&lYenile (Refresh)"
@@ -295,6 +301,10 @@ on inventory close:
 # ==========================================
 command /kargo:
     trigger:
+        if size of {kargo::%player%::*} is 0:
+            send "&7Bekleyen kargon yok. Siparişlerin karşılandıkça eşyalar buraya gelir." to player
+            stop
+            
         set {_gui} to chest inventory with 3 rows named "&d&lGelen Kargolar"
         set {_slot} to 0
         # Yalnızca ilk 27 eşya menüye taşınır, kalanı kargoda bekler

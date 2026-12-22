@@ -373,7 +373,7 @@ function sambaAura(id: text, p: player, a: number):
     else if {_id} is "aura_kalp":
         draw 2 heart particles with offset vector(0.4, 0.3, 0.4) at ({_l} ~ vector(0, 2.1, 0))
     else if {_id} is "aura_buyu":
-        draw 6 enchant particles with offset vector(0.5, 0.6, 0.5) at ({_l} ~ vector(0, 1.2, 0))
+        draw 6 enchanting particles with offset vector(0.5, 0.6, 0.5) at ({_l} ~ vector(0, 1.2, 0))
     else if {_id} is "aura_kar":
         draw 5 snowflake particles with offset vector(0.5, 0.8, 0.5) at ({_l} ~ vector(0, 1.8, 0))
     else if {_id} is "aura_ruh":
@@ -391,7 +391,7 @@ function sambaOkIzi(id: text, l: location):
     else if {_id} is "ok_kalp":
         draw 1 heart particles at {_l}
     else if {_id} is "ok_buyu":
-        draw 4 enchant particles with offset vector(0.1, 0.1, 0.1) at {_l}
+        draw 4 enchanting particles with offset vector(0.1, 0.1, 0.1) at {_l}
     else if {_id} is "ok_ender":
         draw 4 portal particles with offset vector(0.1, 0.1, 0.1) at {_l}
     else if {_id} is "ok_yildiz":
@@ -425,7 +425,7 @@ function sambaOlumEfekt(id: text, l: location):
         draw 30 soul particles with offset vector(0.3, 1, 0.3) at ({_l} ~ vector(0, 1, 0))
         sambaSes("particle.soul_escape", {_l})
     else if {_id} is "olum_buyu":
-        draw 40 enchant particles with offset vector(0.5, 0.8, 0.5) at ({_l} ~ vector(0, 1, 0))
+        draw 40 enchanting particles with offset vector(0.5, 0.8, 0.5) at ({_l} ~ vector(0, 1, 0))
         draw 15 witch particles with offset vector(0.4, 0.7, 0.4) at ({_l} ~ vector(0, 1, 0))
     else if {_id} is "olum_ender":
         draw 50 portal particles with offset vector(0.5, 0.9, 0.5) at ({_l} ~ vector(0, 1, 0))
@@ -612,10 +612,10 @@ command /hava [<text>]:
     executable by: players
     trigger:
         if arg-1 is "gece":
-            set player's time to 18:00
+            set player time of player to 18:00
             send "&8Hava sadece senin için gece yapıldı." to player
         else if arg-1 is "gündüz" or "gunduz":
-            set player's time to 07:00
+            set player time of player to 07:00
             send "&eHava sadece senin için gündüz yapıldı." to player
         else:
             send "&cKullanım: &e/hava <gece/gündüz>" to player
@@ -632,7 +632,8 @@ command /pet:
         else:
             spawn a baby wolf at player
             set {-pet::%{_u}%} to last spawned wolf
-            tame last spawned wolf to player
+            tame last spawned wolf
+            set owner of last spawned wolf to player
             set custom name of last spawned wolf to "&e%player%'in Peti"
             send "&aPetin yanına çağrıldı!" to player
 
@@ -745,7 +746,7 @@ function sambaOyunBaslat(tur: text):
     set {-oyun::cevap2} to {_cevap2}
     set {-oyun::odul} to {_odul}
     set {-oyun::baslangic} to now
-    set {-oyun::bitis} to ({_sure} seconds) after now
+    set {-oyun::bitis} to now + ({_sure} * 1 second)
     set {-oyun::aktif} to true
 
     broadcast " "
@@ -767,7 +768,7 @@ every 12 minutes:
 # Süre doldu mu kontrolü
 every 5 seconds:
     if {-oyun::aktif} is true:
-        if now is after {-oyun::bitis}:
+        if now > {-oyun::bitis}:
             set {_cevap} to {-oyun::cevap}
             delete {-oyun::*}
             broadcast "{@prefix} &cSüre doldu! &7Doğru cevap: &f&l%{_cevap}%"
@@ -909,9 +910,11 @@ on bed enter:
 every 1 second:
     loop all players:
         if loop-player's tool is torch or lantern or soul torch or soul lantern:
-            apply night vision without particles to loop-player for 15 seconds
+            apply a potion effect of night vision to loop-player for 15 seconds:
+                hide the effect's particles
         else if loop-player's offhand tool is torch or lantern or soul torch or soul lantern:
-            apply night vision without particles to loop-player for 15 seconds
+            apply a potion effect of night vision to loop-player for 15 seconds:
+                hide the effect's particles
 
 # ---------- Çöp menüsü ----------
 command /cop:

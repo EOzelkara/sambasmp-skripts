@@ -74,22 +74,30 @@ every 3 seconds:
 # ==========================================================
 command /para [<text>] [<offline player>] [<integer>]:
     permission: op
-    permission message: &cBu komutu sadece adminler kullanabilir!
     trigger:
         if arg-1 is "ver":
-            if arg-2 is not set or arg-3 is not set:
+            if any:
+                arg-2 is not set
+                arg-3 is not set
+            then:
                 send "{@prefix} &cKullanım: &e/para ver <oyuncu> <miktar>" to player
                 stop
             add arg-3 to {para::%arg-2%}
             send "{@prefix} &a%arg-2% &7adlı oyuncuya &6%arg-3% ₺ &7verildi!" to player
         else if arg-1 is "al":
-            if arg-2 is not set or arg-3 is not set:
+            if any:
+                arg-2 is not set
+                arg-3 is not set
+            then:
                 send "{@prefix} &cKullanım: &e/para al <oyuncu> <miktar>" to player
                 stop
             remove arg-3 from {para::%arg-2%}
             send "{@prefix} &a%arg-2% &7adlı oyuncudan &6%arg-3% ₺ &7alındı!" to player
         else if arg-1 is "ayarla":
-            if arg-2 is not set or arg-3 is not set:
+            if any:
+                arg-2 is not set
+                arg-3 is not set
+            then:
                 send "{@prefix} &cKullanım: &e/para ayarla <oyuncu> <miktar>" to player
                 stop
             set {para::%arg-2%} to arg-3
@@ -122,7 +130,10 @@ command /bakiye [<offline player>]:
 
 command /pay [<player>] [<integer>]:
     trigger:
-        if arg-1 is not set or arg-2 is not set:
+        if any:
+            arg-1 is not set
+            arg-2 is not set
+        then:
             send "{@prefix} &cKullanım: &e/pay <oyuncu> <miktar>" to player
             stop
         if arg-2 <= 0:
@@ -156,9 +167,11 @@ command /pay [<player>] [<integer>]:
 # ==========================================================
 command /rank [<offline player>] [<text>]:
     permission: op
-    permission message: &cBu komutu sadece adminler kullanabilir!
     trigger:
-        if arg-1 is not set or arg-2 is not set:
+        if any:
+            arg-1 is not set
+            arg-2 is not set
+        then:
             send "{@prefix} &cKullanım: &e/rank <oyuncu> <Rank_Adı | sifirla>" to player
             stop
         if arg-2 is "sifirla":

@@ -8,7 +8,10 @@ command /bounty [<text>] [<player>] [<integer>]:
             stop
             
         if arg-1 is "koy":
-            if arg-2 is not set or arg-3 is not set:
+            if any:
+                arg-2 is not set
+                arg-3 is not set
+            then:
                 send "&cKullanım: &e/bounty koy <oyuncu> <miktar>" to player
                 stop
             if arg-2 is player:

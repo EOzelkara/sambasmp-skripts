@@ -82,7 +82,6 @@ every 30 seconds:
 # ==========================================================
 command /temizle:
     permission: op
-    permission message: &cBu komutu sadece adminler kullanabilir!
     trigger:
         set {_sayi} to sunucuTemizle()
         broadcast "{@prefix} &aYönetici temizlik yaptı! &7%{_sayi}% yerdeki eşya/ok silindi."
